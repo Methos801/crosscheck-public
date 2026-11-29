@@ -1,0 +1,661 @@
+{
+  "schema_version": 1,
+  "demo": "resource-aware-review-planning",
+  "crosscheck_version": "0.2.2.dev0",
+  "proof_boundary": "Actual CrossCheck routing, packet planning, slot locks and delegation decisions with synthetic resource/provider inputs; no live model, native host or network.",
+  "does_not_establish": [
+    "model review quality",
+    "real hardware or provider telemetry",
+    "cost or latency savings",
+    "native host execution",
+    "arbitrary-task orchestration",
+    "cluster-wide resource scheduling"
+  ],
+  "fixture": {
+    "files": [
+      {
+        "path": "demo_shop/checkout.py",
+        "lines": 18,
+        "sha256": "40556dfa5797568c6b21636e421690aea2c90c6c9099c523c946ce97f3f14c7a",
+        "source_fingerprint": "40556dfa5797568c"
+      },
+      {
+        "path": "demo_shop/export_fields.py",
+        "lines": 646,
+        "sha256": "23ff0033a9bcd220a496a195852f97980354287eff7cd6b6239f5a8dbab554b2",
+        "source_fingerprint": "23ff0033a9bcd220"
+      },
+      {
+        "path": "demo_shop/pricing.py",
+        "lines": 14,
+        "sha256": "cd7e12f7f880eacaa4bea5aaf15d02ee33dd6d8688a88b6e07985bc153229646",
+        "source_fingerprint": "cd7e12f7f880eaca"
+      },
+      {
+        "path": "demo_shop/shipping.py",
+        "lines": 10,
+        "sha256": "1d4f613d325c77db9269c3584e1ff416ec18d87cf43cb83eaaedc04afd75d639",
+        "source_fingerprint": "1d4f613d325c77db"
+      },
+      {
+        "path": "demo_shop/tax.py",
+        "lines": 6,
+        "sha256": "d10b185249031e4dc1a6f25d3b91d3a830725038ae2557e1d5c38ff6296db568",
+        "source_fingerprint": "d10b185249031e4d"
+      },
+      {
+        "path": "demo_shop/totals.py",
+        "lines": 4,
+        "sha256": "5e7573fe9c66d2068fce136f708842aa275d270380964618e2d67cf7192c0e01",
+        "source_fingerprint": "5e7573fe9c66d206"
+      }
+    ],
+    "resource_snapshot": {
+      "host": {
+        "gpus": [
+          {
+            "name": "synthetic GPU",
+            "vram_free_gb": 12.0
+          }
+        ],
+        "contention": []
+      },
+      "endpoints": [
+        {
+          "name": "local-workstation",
+          "base_url": "http://127.0.0.1:1234/v1",
+          "kind": "lmstudio",
+          "scope": "loopback",
+          "reachable": true,
+          "max_parallel": 1,
+          "models": [
+            {
+              "id": "demo-local-small",
+              "type": "llm",
+              "loaded": true,
+              "loaded_context": 8192,
+              "size_bytes": 4294967296
+            },
+            {
+              "id": "demo-local-large",
+              "type": "llm",
+              "loaded": false,
+              "max_context": 32768,
+              "size_bytes": 10737418240
+            },
+            {
+              "id": "demo-local-seam",
+              "type": "llm",
+              "loaded": true,
+              "loaded_context": 16384,
+              "size_bytes": 6442450944
+            }
+          ]
+        },
+        {
+          "name": "unapproved-cloud",
+          "base_url": "https://models.example.com/v1",
+          "kind": "openai",
+          "scope": "cloud",
+          "reachable": true,
+          "models": [
+            {
+              "id": "demo-local-large",
+              "loaded": true,
+              "loaded_context": 32768
+            }
+          ]
+        },
+        {
+          "name": "unavailable-node",
+          "base_url": "http://review-node.home.arpa:8000/v1",
+          "kind": "openai",
+          "scope": "lan",
+          "reachable": false,
+          "models": []
+        }
+      ]
+    },
+    "provider_observations_are_synthetic": true,
+    "temporary_repository_removed_after_run": true
+  },
+  "scenarios": [
+    {
+      "id": "loaded-worker",
+      "title": "Use the eligible model already in memory",
+      "question": "Which available resource can do this bounded file review now?",
+      "inputs": {
+        "telemetry": "synthetic provider snapshot",
+        "role": "t0",
+        "auto_load": "never",
+        "loaded_context_tokens": 8192,
+        "local_slots": 1
+      },
+      "observed": {
+        "role": "t0",
+        "selected": [
+          {
+            "endpoint": "local-workstation",
+            "model": "demo-local-small",
+            "status": "ready",
+            "context": 8192,
+            "max_parallel": 1
+          }
+        ],
+        "excluded": [
+          {
+            "endpoint": "local-workstation",
+            "model": "demo-local-large",
+            "reason": "not loaded and not auto-loadable here (another model is loaded)"
+          },
+          {
+            "endpoint": "local-workstation",
+            "model": "demo-local-seam",
+            "reason": "profile does not allow t0"
+          },
+          {
+            "endpoint": "unapproved-cloud",
+            "reason": "cloud endpoint (not allowed)"
+          }
+        ]
+      },
+      "why_it_matters": "The frontier agent can use an already resident worker without requesting a larger model load. Eligibility, profile and context matter; this is not lowest-price or smartest-model optimization.",
+      "source_functions": [
+        "discovery.routes",
+        "profiles.resolve"
+      ]
+    },
+    {
+      "id": "policy-exclusions",
+      "title": "Availability does not override the user's routing policy",
+      "question": "Why not send the packet to every listed model?",
+      "inputs": {
+        "allow_cloud_endpoints": false,
+        "auto_load": "never",
+        "role": "t0"
+      },
+      "observed": {
+        "excluded": [
+          {
+            "endpoint": "local-workstation",
+            "model": "demo-local-large",
+            "reason": "not loaded and not auto-loadable here (another model is loaded)"
+          },
+          {
+            "endpoint": "local-workstation",
+            "model": "demo-local-seam",
+            "reason": "profile does not allow t0"
+          },
+          {
+            "endpoint": "unapproved-cloud",
+            "reason": "cloud endpoint (not allowed)"
+          }
+        ],
+        "unreachable_endpoint_selected": false,
+        "inference_or_discovery_requests": 0,
+        "candidate_policy": [
+          {
+            "name": "unapproved-cloud",
+            "base_url": "https://models.example.com/v1",
+            "source": "config",
+            "scope": "cloud",
+            "skipped": "cloud endpoint; not contacted (allow_cloud_endpoints is off)"
+          }
+        ]
+      },
+      "why_it_matters": "An installed but unloaded model, the wrong review role and an unapproved cloud endpoint are distinct reasons to avoid a route. Unreachable endpoints yield no route; the current route result does not emit a separate exclusion row for every unreachable endpoint.",
+      "source_functions": [
+        "discovery.candidate_endpoints",
+        "discovery.routes"
+      ]
+    },
+    {
+      "id": "proactive-split",
+      "title": "Start host overflow while local work is still available",
+      "question": "What happens when the review is larger than the local lane budget?",
+      "inputs": {
+        "changed_files": 6,
+        "local_lanes": 1,
+        "local_packets_per_slot": 2,
+        "source_token_budget": 1600,
+        "budget_is_estimated_source_tokens": true
+      },
+      "observed": {
+        "local_files": [
+          "demo_shop/tax.py",
+          "demo_shop/totals.py"
+        ],
+        "host_files": [
+          "demo_shop/checkout.py",
+          "demo_shop/export_fields.py",
+          "demo_shop/pricing.py",
+          "demo_shop/shipping.py"
+        ],
+        "packets_total": 13,
+        "local_packets": 2,
+        "host_packets": 11,
+        "large_file_windows": [
+          {
+            "start": 1,
+            "end": 102
+          },
+          {
+            "start": 83,
+            "end": 184
+          },
+          {
+            "start": 165,
+            "end": 266
+          },
+          {
+            "start": 247,
+            "end": 348
+          },
+          {
+            "start": 329,
+            "end": 430
+          },
+          {
+            "start": 411,
+            "end": 512
+          },
+          {
+            "start": 493,
+            "end": 594
+          },
+          {
+            "start": 575,
+            "end": 647
+          }
+        ],
+        "delegations": [
+          {
+            "tier": "t0",
+            "file": "demo_shop/shipping.py",
+            "reason": "overflow: local review is at capacity; give this to a host subagent now",
+            "suggested_agent": "crosscheck_unit_luna"
+          },
+          {
+            "tier": "t0",
+            "file": "demo_shop/pricing.py",
+            "reason": "overflow: local review is at capacity; give this to a host subagent now",
+            "suggested_agent": "crosscheck_unit_luna"
+          },
+          {
+            "tier": "t0",
+            "file": "demo_shop/checkout.py",
+            "reason": "overflow: local review is at capacity; give this to a host subagent now",
+            "suggested_agent": "crosscheck_unit_luna"
+          },
+          {
+            "tier": "t0",
+            "file": "demo_shop/export_fields.py",
+            "reason": "overflow: local review is at capacity; give this to a host subagent now",
+            "suggested_agent": "crosscheck_unit"
+          }
+        ],
+        "file_groups_preserved": true
+      },
+      "why_it_matters": "Hybrid split delegates overflow immediately instead of waiting for local review to fail. Smallest file groups stay local; all windows of one file stay together. The round budget is a heuristic, not a measured duration guarantee. The host must actually launch the suggested agents.",
+      "source_functions": [
+        "engine._budget",
+        "planner.t0_units",
+        "engine.t0_packets",
+        "engine.split_packets",
+        "engine._delegation",
+        "engine.Job.wait"
+      ]
+    },
+    {
+      "id": "contention",
+      "title": "Respect an occupied machine before loading more work",
+      "question": "Should CrossCheck load another model while another workload owns capacity?",
+      "inputs": {
+        "auto_load": "if-free (explicit fixture opt-in)",
+        "synthetic_free_vram_gb": 8.0,
+        "synthetic_model_size_gb": 4.0,
+        "headroom_gb": 1.5,
+        "contention_rule": "synthetic-render-job blocks auto-load"
+      },
+      "observed": {
+        "without_contention": {
+          "role": "t0",
+          "selected": [
+            {
+              "endpoint": "empty-local-server",
+              "model": "demo-local-small",
+              "status": "loadable",
+              "context": 8192,
+              "max_parallel": 1
+            }
+          ],
+          "excluded": []
+        },
+        "with_contention": {
+          "role": "t0",
+          "selected": [],
+          "excluded": [
+            {
+              "endpoint": "empty-local-server",
+              "model": "demo-local-small",
+              "reason": "auto-load blocked by synthetic-render-job"
+            }
+          ]
+        },
+        "model_loads_requested": 0
+      },
+      "why_it_matters": "The same installed model can be eligible when explicitly allowed and capacity is available, then excluded when a configured workload blocks loading. This protects model residency; it is not global GPU scheduling, process preemption or proof that all background activity is visible.",
+      "source_functions": [
+        "hostinfo.contention",
+        "discovery._estimate_gb",
+        "discovery.routes"
+      ]
+    },
+    {
+      "id": "busy-fallback",
+      "title": "Hand off instead of building an invisible local queue",
+      "question": "What if another CrossCheck job already holds the local capacity?",
+      "inputs": {
+        "per_endpoint_cap": 1,
+        "machine_cap": 1,
+        "slot_wait_seconds": 0,
+        "hybrid": "local-first only to isolate the busy-slot case"
+      },
+      "observed": {
+        "slots_while_held": {
+          "machine": 1,
+          "machine_cap": 1,
+          "endpoint": 1,
+          "endpoint_cap": 1
+        },
+        "job": {
+          "done": true,
+          "packets_total": 13,
+          "packets_finished": 13,
+          "delegated": [
+            {
+              "tier": "t0",
+              "file": "demo_shop/checkout.py",
+              "reason": "local review slots busy (other sessions); give this to a host subagent",
+              "suggested_agent": "crosscheck_unit_luna"
+            },
+            {
+              "tier": "t0",
+              "file": "demo_shop/export_fields.py",
+              "reason": "local review slots busy (other sessions); give this to a host subagent",
+              "suggested_agent": "crosscheck_unit"
+            },
+            {
+              "tier": "t0",
+              "file": "demo_shop/pricing.py",
+              "reason": "local review slots busy (other sessions); give this to a host subagent",
+              "suggested_agent": "crosscheck_unit_luna"
+            },
+            {
+              "tier": "t0",
+              "file": "demo_shop/shipping.py",
+              "reason": "local review slots busy (other sessions); give this to a host subagent",
+              "suggested_agent": "crosscheck_unit_luna"
+            },
+            {
+              "tier": "t0",
+              "file": "demo_shop/tax.py",
+              "reason": "local review slots busy (other sessions); give this to a host subagent",
+              "suggested_agent": "crosscheck_unit_luna"
+            },
+            {
+              "tier": "t0",
+              "file": "demo_shop/totals.py",
+              "reason": "local review slots busy (other sessions); give this to a host subagent",
+              "suggested_agent": "crosscheck_unit_luna"
+            }
+          ],
+          "recorded": [],
+          "stale": [],
+          "errors": []
+        },
+        "slots_after_release": {
+          "machine": 0,
+          "machine_cap": 1,
+          "endpoint": 0,
+          "endpoint_cap": 1
+        }
+      },
+      "why_it_matters": "The actual engine checks a shared OS-backed lease before inference. This fixture's occupied lane causes a handoff with a reason, not a fake successful review. The zero wait is a demonstration setting; the candidate's built-in wait is 45 seconds. Caps coordinate this machine's CrossCheck processes, not every client on every machine.",
+      "source_functions": [
+        "slots.try_acquire",
+        "slots.acquire",
+        "slots.in_use",
+        "engine._run"
+      ]
+    },
+    {
+      "id": "unavailable-fallback",
+      "title": "Keep the workflow useful when local inference is absent",
+      "question": "Does the workflow depend on owning an always-on local model server?",
+      "inputs": {
+        "eligible_local_routes": 0
+      },
+      "observed": {
+        "done": true,
+        "packets_total": 13,
+        "packets_finished": 13,
+        "delegated": [
+          {
+            "tier": "t0",
+            "file": "demo_shop/checkout.py",
+            "reason": "no local route for t0",
+            "suggested_agent": "crosscheck_unit_luna"
+          },
+          {
+            "tier": "t0",
+            "file": "demo_shop/export_fields.py",
+            "reason": "no local route for t0",
+            "suggested_agent": "crosscheck_unit"
+          },
+          {
+            "tier": "t0",
+            "file": "demo_shop/pricing.py",
+            "reason": "no local route for t0",
+            "suggested_agent": "crosscheck_unit_luna"
+          },
+          {
+            "tier": "t0",
+            "file": "demo_shop/shipping.py",
+            "reason": "no local route for t0",
+            "suggested_agent": "crosscheck_unit_luna"
+          },
+          {
+            "tier": "t0",
+            "file": "demo_shop/tax.py",
+            "reason": "no local route for t0",
+            "suggested_agent": "crosscheck_unit_luna"
+          },
+          {
+            "tier": "t0",
+            "file": "demo_shop/totals.py",
+            "reason": "no local route for t0",
+            "suggested_agent": "crosscheck_unit_luna"
+          }
+        ],
+        "recorded": [],
+        "stale": [],
+        "errors": []
+      },
+      "why_it_matters": "The same source scope is handed back to the host as bounded targets with suggested agent roles. CrossCheck expands a frontier-led workflow when resources exist; this implementation can continue handing work to the host when they do not. The host's account, tools and model availability still govern execution.",
+      "source_functions": [
+        "engine._run",
+        "engine._whole_targets",
+        "engine._delegation"
+      ]
+    },
+    {
+      "id": "head-system-review",
+      "title": "Reserve system judgment for the coordinating agent",
+      "question": "Who decides whether local findings add up to a working change?",
+      "inputs": {
+        "changed_files": 6,
+        "t2_min_files": 3
+      },
+      "observed": {
+        "t0_files": [
+          "demo_shop/checkout.py",
+          "demo_shop/export_fields.py",
+          "demo_shop/pricing.py",
+          "demo_shop/shipping.py",
+          "demo_shop/tax.py",
+          "demo_shop/totals.py"
+        ],
+        "t1_clusters": [
+          [
+            "demo_shop/checkout.py",
+            "demo_shop/pricing.py",
+            "demo_shop/shipping.py",
+            "demo_shop/tax.py",
+            "demo_shop/totals.py"
+          ]
+        ],
+        "t2_required": true,
+        "verification_required": true,
+        "system_brief_excerpt": "# Crosscheck T2: system review\n\nYou are the systems integrator. T0 (per file) and T1 (per seam) reviews have run; their open findings are below. Do not repeat them. Look for what only shows up when the whole thing runs for real: startup and shutdown, a second run, real-size input, concurrent use, slow or absent network, another process holding the GPU or a file, Windows paths, a context window filling up, and recovery after a crash."
+      },
+      "why_it_matters": "Bounded workers contribute observations; the head receives seams, source interfaces and system hazards. A review hierarchy preserves a place for integration judgment and actual verification instead of treating worker agreement as acceptance.",
+      "source_functions": [
+        "engine.requirements",
+        "planner.clusters",
+        "engine.t2_brief",
+        "prompts.t2_brief"
+      ]
+    }
+  ],
+  "packet_example": {
+    "tier": "t0",
+    "files": [
+      "demo_shop/totals.py"
+    ],
+    "ticket": "63926b0388aa",
+    "ticket_note": "Actual ticket from this disposable run; identifiers vary between runs.",
+    "source_sha256": "5e7573fe9c66d2068fce136f708842aa275d270380964618e2d67cf7192c0e01",
+    "source_fingerprint": "5e7573fe9c66d206",
+    "prompt": "[SYSTEM]\nYou are a senior code reviewer doing a narrow, single-file defect review. You find bugs that a quick run would not show: timing, state, resource and edge-case defects. You never invent code that is not shown. blocker = will crash, corrupt data, hang, or give wrong results in normal use. major = will fail under realistic conditions (load, timing, a second run, Windows, network loss, a large input), AND you can state the concrete scenario. minor = real but low impact, or a robustness concern that needs unusual input, a caller breaking the contract, or a theoretical race. When unsure between two severities, choose the lower. Before reporting, check that the code shown does not already handle it (a guard, a try/except, a default). Do not report style, naming, formatting, performance of small inputs, or missing comments.\n\n[USER]\nFILE: demo_shop/totals.py  (language: python; showing the whole file (5 lines))\n\nCODE:\n1| def total_cents(lines):\n2|     if any(price < 0 or quantity < 0 for price, quantity in lines):\n3|         raise ValueError('values must be nonnegative')\n4|     return sum(price * quantity for price, quantity in lines)\n5| \n\nHazards to check, one by one:\n- concurrency: races on shared state across threads/async tasks/processes; missing locks; check-then-act (TOCTOU); re-entrancy; the same event handled twice\n- ordering-timing: use before init; missing await; callbacks firing before ready; sleep-based sync; timers/debounce; frame or tick order; startup order\n- lifecycle-resources: handles, files, sockets, subprocesses, subscriptions, GPU/model memory not released, or released twice; cleanup skipped on error\n- references-identity: wrong object; stale or dangling reference; aliasing a mutable default or shared list; loop-variable capture; recursive or circular reference; shadowing; copy vs reference; freed node\n- context-limits: LLM token/context budget: silent truncation, unbounded history or prompt growth, output caps, a context limit mistaken for an output limit\n- io-filesystem: partial or non-atomic writes; Windows file locks; OneDrive/sync folders; watchers seeing their own writes; path separators; encoding, BOM, CRLF; long paths; case sensitivity\n- network: missing timeouts; retries without backoff or idempotency; proxies; LAN/tailnet reachability; warm-up/preload not awaited; offline behaviour; partial or streamed reads\n- state-persistence: schema/version migration; stale cache; half-written state after a crash; config precedence; state shared between sessions\n- error-paths: swallowed or bare exceptions; error values never checked; retries hiding failures; wrong fallback; misleading messages\n- bounds-scale: unbounded input/loops/lists/recursion; O(n^2) on real-size data; memory growth; empty/null/zero cases; off-by-one\n- contracts: call site disagrees with the definition (args, order, types, units, return shape, None/undefined, sync vs async); wrong assumption about an external API or file format\n- platform-env: Windows vs POSIX; shell quoting; env vars or PATH missing in the real launch context; permissions; locale; time zones/DST\n- security: injection; secrets in logs or output; path traversal; unsafe deserialization; missing auth check\n- test-honesty: tests that cannot fail; mocks that hide the real integration; asserting on the mock; a smoke test presented as verification\n\n1. Reply with ONE JSON object and nothing else. No markdown, no prose.\n2. evidence must be copied exactly from ONE numbered line, without the line number.\n3. line is that line's number.\n4. Report only defects you can point to in the code shown. If unsure, leave it out.\n5. At most 12 findings, most severe first. If there are none: {\"verdict\": \"clean\", \"findings\": [], \"not_checked\": [...]}.\n6. not_checked lists what you could not judge from this code alone.\nShape:\n{\n \"verdict\": \"issues\",\n \"findings\": [\n  {\n   \"severity\": \"major\",\n   \"hazard\": \"network\",\n   \"line\": 42,\n   \"evidence\": \"resp = requests.get(url)\",\n   \"problem\": \"No timeout; a dead peer hangs this worker forever.\",\n   \"fix\": \"Pass timeout=(5, 60) and handle requests.Timeout.\"\n  }\n ],\n \"not_checked\": [\n  \"behaviour of the caller in main.py (not shown)\"\n ]\n}",
+    "source": "def total_cents(lines):\n    if any(price < 0 or quantity < 0 for price, quantity in lines):\n        raise ValueError('values must be nonnegative')\n    return sum(price * quantity for price, quantity in lines)\n"
+  },
+  "checks": [
+    {
+      "check": "Six complete synthetic source files are in the session scope",
+      "passed": true
+    },
+    {
+      "check": "T0 selects the loaded role-eligible small model",
+      "passed": true
+    },
+    {
+      "check": "The effective context honors the loaded/profile cap",
+      "passed": true
+    },
+    {
+      "check": "The larger unloaded model is not automatically loaded",
+      "passed": true
+    },
+    {
+      "check": "A role-ineligible model is excluded from T0",
+      "passed": true
+    },
+    {
+      "check": "A disallowed cloud endpoint is excluded",
+      "passed": true
+    },
+    {
+      "check": "Cloud candidate is marked not contacted before any probe",
+      "passed": true
+    },
+    {
+      "check": "The large fixture is divided into overlapping source windows",
+      "passed": true
+    },
+    {
+      "check": "The one-lane/two-round plan keeps two small files local",
+      "passed": true
+    },
+    {
+      "check": "Four other whole-file groups are delegated up front",
+      "passed": true
+    },
+    {
+      "check": "No file group is divided between local and host lanes",
+      "passed": true
+    },
+    {
+      "check": "Every source window is assigned to exactly one lane",
+      "passed": true
+    },
+    {
+      "check": "Explicit opt-in plus synthetic headroom can make one model loadable",
+      "passed": true
+    },
+    {
+      "check": "A configured contention rule prevents automatic loading",
+      "passed": true
+    },
+    {
+      "check": "The fixture acquires a real endpoint and machine lease",
+      "passed": true
+    },
+    {
+      "check": "The acquired lease is visible to slot inspection",
+      "passed": true
+    },
+    {
+      "check": "A competing request cannot acquire the same endpoint",
+      "passed": true
+    },
+    {
+      "check": "An actual engine job delegates all six file groups when the slot is occupied",
+      "passed": true
+    },
+    {
+      "check": "Busy fallback does not record invented local reviews",
+      "passed": true
+    },
+    {
+      "check": "Busy fallback reports the slot reason",
+      "passed": true
+    },
+    {
+      "check": "The real slot leases are released after the fixture",
+      "passed": true
+    },
+    {
+      "check": "No local route yields six explicit host handoffs",
+      "passed": true
+    },
+    {
+      "check": "The no-route job neither drops work nor fabricates review records",
+      "passed": true
+    },
+    {
+      "check": "The delegated packet names a concrete file and has an issued ticket",
+      "passed": true
+    },
+    {
+      "check": "The six-file change requires the head-level system review",
+      "passed": true
+    },
+    {
+      "check": "The system brief provides source scope and rehearsal guidance",
+      "passed": true
+    },
+    {
+      "check": "No HTTP/model request was attempted",
+      "passed": true
+    },
+    {
+      "check": "No port probe was attempted",
+      "passed": true
+    }
+  ],
+  "all_assertions_passed": true,
+  "network_requests_attempted": 0,
+  "model_inferences": 0,
+  "host_agents_launched": 0
+}

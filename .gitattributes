@@ -1,0 +1,4 @@
+# Keep manifest-reviewed text bytes stable in Windows and POSIX checkouts.
+* text=auto eol=lf
+*.mp4 binary
+*.png binary

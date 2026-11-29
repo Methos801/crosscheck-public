@@ -1,0 +1,583 @@
+{
+  "schema_version": 1,
+  "candidate_version": "0.2.2.dev0",
+  "prepared_date": "2026-11-29",
+  "date_timezone": "America/New_York",
+  "purpose": "Reviewed file selection for a fresh public demonstrator snapshot. No Git history, private handoff or local state is included.",
+  "publication_status": "Public source demonstrator at https://github.com/Methos801/crosscheck-public; no hosted-site or package-registry release is claimed.",
+  "license_status": "MIT adopted; full license and copyright notice in LICENSE.",
+  "selection_rule": "Only these paths plus this manifest; additions require deliberate content review.",
+  "files": [
+    {
+      "path": ".claude-plugin/marketplace.json",
+      "bytes": 335,
+      "sha256": "3da3b6c5feccc710945e7b6b7646ca104b434030ba66ffef4636922889d64401"
+    },
+    {
+      "path": ".gitattributes",
+      "bytes": 120,
+      "sha256": "64a7fbe0da3b540ebcb462817b256707c2ffa273401301382ac4815fbf04950c"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
+      "bytes": 1739,
+      "sha256": "207ef8215897b59bced0ce555182dad1a8edbac70e5c6426068a7c0c689b3227"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "bytes": 901,
+      "sha256": "66beaffa7ff3d4232e0e41f07577ca717c34ac8270247c2104215635bd009219"
+    },
+    {
+      "path": ".github/plugin/marketplace.json",
+      "bytes": 512,
+      "sha256": "2be5b0608f24ff0875a11f8427aee1b6f3d5c4fa651778547fd3a608bbd66bd6"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "bytes": 2750,
+      "sha256": "56460fbfa3ca9539e5fad704e9f1d21da97351fb68a92d4f06479271e0265af8"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 140,
+      "sha256": "88544d0956bac104b1072a17cb1207696e2b1f29ecad0e534969eafdbeff9939"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 689,
+      "sha256": "37005d7fe4680ad9366b4a41cbf23da7f411f630de332647c4ce0236d77f1c93"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 3266,
+      "sha256": "c1b3d258e5b6099281184269055ce0026a7bff540ee064ad426684da3cebf005"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "bytes": 5183,
+      "sha256": "2924d74fe73b27567dabcadea1d71b1ddbdf539fce990cceb5cfb4d64072bd19"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1068,
+      "sha256": "67c5d668f01b4c47d236443bd29d85f793101c83a2633da26e3e86a82cb7ac18"
+    },
+    {
+      "path": "README.md",
+      "bytes": 20435,
+      "sha256": "be3a15668c3cc2d91e1460ccaa1e3baaa3cff1b09423e341914498317f5e162a"
+    },
+    {
+      "path": "SECURITY.md",
+      "bytes": 3515,
+      "sha256": "aae925cb8cb1fbeff80f6a17877eb89407ff9d07c615bb5fdea8c505be20c318"
+    },
+    {
+      "path": "SUPPORT.md",
+      "bytes": 1785,
+      "sha256": "4e6d3f37991551c9a52ed47b57b0a5ac2d9c06ebff6fe96705c7698ca12633a9"
+    },
+    {
+      "path": "adapters/claude-code/.claude-plugin/plugin.json",
+      "bytes": 293,
+      "sha256": "6aac60686c4459e54600be84e4e025ca97fba6b81ab76590fd9b6f7d5aa107f7"
+    },
+    {
+      "path": "adapters/claude-code/.mcp.json",
+      "bytes": 91,
+      "sha256": "b71982117cbb1bb51d11dc8c9a238423dce92a926ef975b60ff75d42c24edb25"
+    },
+    {
+      "path": "adapters/claude-code/agents/crosscheck-seam-reviewer.md",
+      "bytes": 898,
+      "sha256": "7acb5d222c7cc7200cbd63d9d1e45d43b436118d78ab2079749dcf61e4d0180c"
+    },
+    {
+      "path": "adapters/claude-code/agents/crosscheck-system-reviewer.md",
+      "bytes": 1006,
+      "sha256": "bef652c5914aa98ecfe6b912cf7559ff244fed5beedc7213327f6d26582b8080"
+    },
+    {
+      "path": "adapters/claude-code/agents/crosscheck-unit-reviewer.md",
+      "bytes": 976,
+      "sha256": "8f0c15320daa6c2492c441e5cdda4e6e7d2a318f78ad8857e48dba38cd97706c"
+    },
+    {
+      "path": "adapters/claude-code/hooks/hooks.json",
+      "bytes": 304,
+      "sha256": "d378241682a84a412414a2eb8b3942576880d839d2b0d0f4a8c0eabf89687570"
+    },
+    {
+      "path": "adapters/claude-code/skills/crosscheck/SKILL.md",
+      "bytes": 8224,
+      "sha256": "1164dd73a4ba665934b6f04385b62fb6f44c73d3638bc9409236386634faf0e6"
+    },
+    {
+      "path": "adapters/claude-code/skills/crosscheck/references/hazard-lens.md",
+      "bytes": 4151,
+      "sha256": "3f038816a5bd3316ef9988ce76a2173c3ff13c38307a037ec9cd8ec94fcd5448"
+    },
+    {
+      "path": "adapters/claude-code/skills/crosscheck/references/review-tree.md",
+      "bytes": 3938,
+      "sha256": "5a840fd02a32faa18e39089b9e82c8c6b35a25caf01c9358b823d3895945ef76"
+    },
+    {
+      "path": "adapters/claude-code/skills/crosscheck/references/surfaces.md",
+      "bytes": 3916,
+      "sha256": "deac7f06c5d77ed956d9667271ebd8533a4f95a03d5a77bdf830cba3938fabf7"
+    },
+    {
+      "path": "adapters/codex/AGENTS.snippet.md",
+      "bytes": 812,
+      "sha256": "127b856cd14f20ff975cbaf8a37df80229f01ca0e936a93252943920c31aae2b"
+    },
+    {
+      "path": "adapters/codex/agents/crosscheck_seam.toml",
+      "bytes": 988,
+      "sha256": "0b586b2aa9a9af2d65c3887c863874f006b656402987f3edd612d3f57762d4ff"
+    },
+    {
+      "path": "adapters/codex/agents/crosscheck_unit.toml",
+      "bytes": 1186,
+      "sha256": "11c15dde64910aecbdd1b4c27298bcecccd3f17f46187d892b0e6d3319b76cf5"
+    },
+    {
+      "path": "adapters/codex/agents/crosscheck_unit_luna.toml",
+      "bytes": 1271,
+      "sha256": "f180bfb026c8e43162867ce259bacc79ff6f12413d8680227fb74a7483c689d0"
+    },
+    {
+      "path": "adapters/codex/hooks.json",
+      "bytes": 298,
+      "sha256": "977b46e6b7368ab835f33ebec3e7b4c96dc0720ac03d8ea98deada97190936ce"
+    },
+    {
+      "path": "adapters/copilot/com.github.copilot/agents/crosscheck-seam-reviewer.agent.md",
+      "bytes": 859,
+      "sha256": "25ca13f3c1434242916fbed4a461180ee1fdf9734498aed52ed7aba82d873255"
+    },
+    {
+      "path": "adapters/copilot/com.github.copilot/agents/crosscheck-unit-reviewer.agent.md",
+      "bytes": 904,
+      "sha256": "2e52bdc8c03f94f94d9b0703a49863000a081ada2a33c76e23754236c27339b3"
+    },
+    {
+      "path": "adapters/copilot/com.github.copilot/hooks/hooks.json",
+      "bytes": 341,
+      "sha256": "e407cbb7e29a1b978540bd508b19d265371f8167b000f2d5180805eaf7e33c46"
+    },
+    {
+      "path": "adapters/copilot/plugin.json",
+      "bytes": 368,
+      "sha256": "db2020ae9fba556b4d7f2f426eafa4d6789223fa21f78004df51dcadc315c73f"
+    },
+    {
+      "path": "adapters/copilot/skills/crosscheck/SKILL.md",
+      "bytes": 8224,
+      "sha256": "1164dd73a4ba665934b6f04385b62fb6f44c73d3638bc9409236386634faf0e6"
+    },
+    {
+      "path": "adapters/copilot/skills/crosscheck/references/hazard-lens.md",
+      "bytes": 4151,
+      "sha256": "3f038816a5bd3316ef9988ce76a2173c3ff13c38307a037ec9cd8ec94fcd5448"
+    },
+    {
+      "path": "adapters/copilot/skills/crosscheck/references/review-tree.md",
+      "bytes": 3938,
+      "sha256": "5a840fd02a32faa18e39089b9e82c8c6b35a25caf01c9358b823d3895945ef76"
+    },
+    {
+      "path": "adapters/copilot/skills/crosscheck/references/surfaces.md",
+      "bytes": 3916,
+      "sha256": "deac7f06c5d77ed956d9667271ebd8533a4f95a03d5a77bdf830cba3938fabf7"
+    },
+    {
+      "path": "adapters/cowork/CHANGELOG.md",
+      "bytes": 2606,
+      "sha256": "768f71deff6165ea8500923f7b902a22169b8b580ce0fec53a1d21abb1c63c53"
+    },
+    {
+      "path": "adapters/cowork/README.md",
+      "bytes": 5955,
+      "sha256": "2f26d2b1e76069af19fa6a63ed3a5f32890b16499cf357b53f7f54e139e61fde"
+    },
+    {
+      "path": "adapters/cowork/crosscheck-cowork/SKILL.md",
+      "bytes": 16786,
+      "sha256": "77b8bed608caa0725d5740048f33be43dd2ee69d2d55c100b94d70f0d7de5077"
+    },
+    {
+      "path": "adapters/cowork/crosscheck-cowork/scripts/cc.py",
+      "bytes": 19126,
+      "sha256": "69366c1c5a9e039b6e58860008ba77c1ccba5074c79ee228dfa96462b4c8079d"
+    },
+    {
+      "path": "adapters/cowork/crosscheck-documents/SKILL.md",
+      "bytes": 15030,
+      "sha256": "7c174382bcc4bb9bfe2cefdcc110f70dc931bca069c086a59095b846fab7f545"
+    },
+    {
+      "path": "adapters/cowork/crosscheck-documents/scripts/cc.py",
+      "bytes": 19126,
+      "sha256": "69366c1c5a9e039b6e58860008ba77c1ccba5074c79ee228dfa96462b4c8079d"
+    },
+    {
+      "path": "adapters/cowork/crosscheck-verify/SKILL.md",
+      "bytes": 10527,
+      "sha256": "649d93ac78da914a1caa21784da6758843b4a2690ca33a2f3a980c0227139a70"
+    },
+    {
+      "path": "adapters/cowork/crosscheck-verify/scripts/cc.py",
+      "bytes": 19126,
+      "sha256": "69366c1c5a9e039b6e58860008ba77c1ccba5074c79ee228dfa96462b4c8079d"
+    },
+    {
+      "path": "adapters/generic/AGENTS.snippet.md",
+      "bytes": 672,
+      "sha256": "0237dfcebf90adcee481e5cdd68ce18a5e22ccdeb511a56a36b5d9842400ee71"
+    },
+    {
+      "path": "config.example.toml",
+      "bytes": 1246,
+      "sha256": "3e33333d18baed521fb63b6274a63c721b95ba05b2e747d35f8eb998726f5d94"
+    },
+    {
+      "path": "demos/README.md",
+      "bytes": 3884,
+      "sha256": "3e362a51038dadb33c775d111d7aebaca27c1beacc423b5f7164e05183c7a4da"
+    },
+    {
+      "path": "demos/run_demo.py",
+      "bytes": 10835,
+      "sha256": "3ef0294edafab6c579d9f40b9ad6d19dc7152bdeb0d468ece676f7fa1282a7fc"
+    },
+    {
+      "path": "demos/run_resource_demo.py",
+      "bytes": 24708,
+      "sha256": "34567611d54bca107beea3113726d3ffd419dca309172d5d7e7576672fe048e7"
+    },
+    {
+      "path": "docs/.nojekyll",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/PUBLICATION.md",
+      "bytes": 6799,
+      "sha256": "137f1e5c99dd89f00190d8fb2c4610d92954a12b5563da36a8f6a7451b01bb2b"
+    },
+    {
+      "path": "docs/architecture.md",
+      "bytes": 5938,
+      "sha256": "a8698ff9383b5343ec9bb04b67fc2f52b527fac0a277124a0f047b398d758133"
+    },
+    {
+      "path": "docs/assets/CrossCheck_Architecture_Walkthrough.mp4",
+      "bytes": 4842213,
+      "sha256": "cda64c507c4a763e7eee40ad38bd7727a19032fe571245f5640cac51f20049a2"
+    },
+    {
+      "path": "docs/assets/CrossCheck_Architecture_Walkthrough.vtt",
+      "bytes": 2099,
+      "sha256": "2f26facf175247c4461d8ce22868fe6ac16b741110fae72d7debbd04bbaea3b1"
+    },
+    {
+      "path": "docs/assets/CrossCheck_Evidence_Walkthrough.mp4",
+      "bytes": 745614,
+      "sha256": "368ac1908c6e9032712c9e5a6ed91858c6608dc78043e111695492470b6e7f74"
+    },
+    {
+      "path": "docs/assets/CrossCheck_Social_Preview.png",
+      "bytes": 42890,
+      "sha256": "a975c3877affddb4480407c5dcb529b4a6c4a031a1042ca55a05ac367c79970d"
+    },
+    {
+      "path": "docs/assets/CrossCheck_Walkthrough_Poster.png",
+      "bytes": 55831,
+      "sha256": "cf7300761a3d8117aac037f9b868ac24d58c04acf68f976e7869a495d65ec0eb"
+    },
+    {
+      "path": "docs/capabilities.json",
+      "bytes": 15960,
+      "sha256": "8c268a72eed029a19c78373b91902191ac0dc9acb593afe7490200d13dc12add"
+    },
+    {
+      "path": "docs/compatibility.md",
+      "bytes": 6488,
+      "sha256": "f69dc86b46cdbe13d0abb1b0ccbac0d7337e29f807712afaa5a01ae95af44c68"
+    },
+    {
+      "path": "docs/design-decisions.md",
+      "bytes": 8573,
+      "sha256": "1f6daf717d11c19bbc24f621cc8284da60fd31a2e6933f18545b5b1dfcd89987"
+    },
+    {
+      "path": "docs/engineering-case-study.md",
+      "bytes": 13553,
+      "sha256": "59f049cc3e955af5aa7c5c7d6a48fdc2cfc08599d5d4339d001b05ff7fd40a3a"
+    },
+    {
+      "path": "docs/evaluation-methodology.md",
+      "bytes": 8243,
+      "sha256": "a07d037316234bc042e4e01d09eb1af6599441b65dc438eba2e707abd1c0d2e7"
+    },
+    {
+      "path": "docs/evidence-and-claims.md",
+      "bytes": 6972,
+      "sha256": "b07761c6d231d2c830f5c7505be94f4aaedef16139f21462f447908346bf3dc7"
+    },
+    {
+      "path": "docs/evidence/gate-demo.json",
+      "bytes": 4512,
+      "sha256": "c80eaae2aa95c45ed4a2c281a94cd5537eee420e1f3989ae05588361314712c8"
+    },
+    {
+      "path": "docs/evidence/media.json",
+      "bytes": 1687,
+      "sha256": "d8d4afb7e0e82d19f07d495122ae356f7f13e2cba04aef7f58fe47631ee00673"
+    },
+    {
+      "path": "docs/evidence/resource-demo.json",
+      "bytes": 26242,
+      "sha256": "918f65631a6a8e46b2eec957e5a40bc0099ad88434a52078f10a1a8c2ea07836"
+    },
+    {
+      "path": "docs/evidence/validation.json",
+      "bytes": 25833,
+      "sha256": "44be341344ac6d0615b3c1f2e554eda1c33db18c116b2da8c482b3915640bc38"
+    },
+    {
+      "path": "docs/host-run-record.json",
+      "bytes": 1466,
+      "sha256": "cebdfb8429d2ad96631b10ef00c7f92900e0895ea6a9298865c9581e1aa93de5"
+    },
+    {
+      "path": "docs/host-verification.md",
+      "bytes": 6113,
+      "sha256": "44641cd65981bfc96f5551cff69afe60237550669a3180f23de2bbc4c923ba03"
+    },
+    {
+      "path": "docs/index.html",
+      "bytes": 595937,
+      "sha256": "7dc386407d3ab719e585b9d659c26ccbdab7de5ed6b5f9c4d688467c90971e0d"
+    },
+    {
+      "path": "docs/portfolio-guide.md",
+      "bytes": 5576,
+      "sha256": "132a6b67fa4c2246d4411f4d9142e43579741e0dca4f2a9c402b879a25f1f050"
+    },
+    {
+      "path": "docs/preparation-validation.md",
+      "bytes": 13078,
+      "sha256": "d31dd6fb5f326605357501f0102468d58684ea490f877edd21d483c1fc4d46a8"
+    },
+    {
+      "path": "docs/public-preview.html",
+      "bytes": 326,
+      "sha256": "326e6945255dc54a19f7da3f9805cc04223176c41da7f6449d4c54c146f4d78b"
+    },
+    {
+      "path": "docs/release-and-promotion.md",
+      "bytes": 4314,
+      "sha256": "21119afde3665a1a4eb603d8d75de85494a0fd94824fd4c5797c7bbd663777a8"
+    },
+    {
+      "path": "docs/walkthrough-transcript.md",
+      "bytes": 6800,
+      "sha256": "75426d8bd049e751323058c311b7e54ac704d4720b7e01b449157429eef91e18"
+    },
+    {
+      "path": "pyproject.toml",
+      "bytes": 564,
+      "sha256": "de144e7e490aa3408f401512a553696f8baee33f7a6f30155fb6b48fd93dd9b2"
+    },
+    {
+      "path": "scripts/build_showcase.py",
+      "bytes": 3445,
+      "sha256": "0143874bf60c10716a7f0801453c6774d199630c7c01fc1465220bb0c2dcc7b4"
+    },
+    {
+      "path": "scripts/prepare_public_export.py",
+      "bytes": 9088,
+      "sha256": "cec5a9fb2a8fcaeaccfdf1901fbf3a8664eb60d228d6395a4aabbc81e5f2251c"
+    },
+    {
+      "path": "scripts/refresh_public_manifest.py",
+      "bytes": 2051,
+      "sha256": "919ce560fc4d1f35ea195e683b1b3a547973444c0a1128674534410796fb87e5"
+    },
+    {
+      "path": "scripts/sync_skill.py",
+      "bytes": 522,
+      "sha256": "ce37244fb71d82dd96ea06780290dbe71bb90c778a82577cb529f3c0341be4bc"
+    },
+    {
+      "path": "skill/crosscheck/SKILL.md",
+      "bytes": 8224,
+      "sha256": "1164dd73a4ba665934b6f04385b62fb6f44c73d3638bc9409236386634faf0e6"
+    },
+    {
+      "path": "skill/crosscheck/references/hazard-lens.md",
+      "bytes": 4151,
+      "sha256": "3f038816a5bd3316ef9988ce76a2173c3ff13c38307a037ec9cd8ec94fcd5448"
+    },
+    {
+      "path": "skill/crosscheck/references/review-tree.md",
+      "bytes": 3938,
+      "sha256": "5a840fd02a32faa18e39089b9e82c8c6b35a25caf01c9358b823d3895945ef76"
+    },
+    {
+      "path": "skill/crosscheck/references/surfaces.md",
+      "bytes": 3916,
+      "sha256": "deac7f06c5d77ed956d9667271ebd8533a4f95a03d5a77bdf830cba3938fabf7"
+    },
+    {
+      "path": "src/crosscheck/__init__.py",
+      "bytes": 104,
+      "sha256": "7901fbda5e4452c6fedd2c3d83adbc2a929b08c494788d4c59bbb2118c1862a6"
+    },
+    {
+      "path": "src/crosscheck/__main__.py",
+      "bytes": 52,
+      "sha256": "13a1a5b340cdcfc1902b62be90e508c7c71886000d5bf087e7854aadf09fb35e"
+    },
+    {
+      "path": "src/crosscheck/calibrate.py",
+      "bytes": 11261,
+      "sha256": "f07bf4697e3ae74963934377cfbf67baee817234f65ef0792a6a229d3d190a33"
+    },
+    {
+      "path": "src/crosscheck/cli.py",
+      "bytes": 7870,
+      "sha256": "d7287039b1fcd898357a5a6309b1cae8050140d5f3af0e8f430a9e136b30b67d"
+    },
+    {
+      "path": "src/crosscheck/config.py",
+      "bytes": 9820,
+      "sha256": "8b1b299a92de7421eb2e8342803cb12929b001c975949901c56a5e8c9b24e8dc"
+    },
+    {
+      "path": "src/crosscheck/discovery.py",
+      "bytes": 19834,
+      "sha256": "fe0b24bdae44c602d6334dc4eac58174c103f7440807e72be511f138f049955e"
+    },
+    {
+      "path": "src/crosscheck/dispatch.py",
+      "bytes": 10385,
+      "sha256": "3278d6020ef66544534dd141ec5542a6593f5dd089ce06761f01f64e537dd20a"
+    },
+    {
+      "path": "src/crosscheck/endpoint_state.py",
+      "bytes": 2178,
+      "sha256": "e03a5819633fd924d3443825035c0f912243454b925bcf46118eeefbc8ce3cef"
+    },
+    {
+      "path": "src/crosscheck/engine.py",
+      "bytes": 49727,
+      "sha256": "286a92c4022ece288fa877548e80d0676aa278d5ba5780052c81de0dbc3c2309"
+    },
+    {
+      "path": "src/crosscheck/findings.py",
+      "bytes": 10031,
+      "sha256": "f05f2abff77250a2ebdaaf6ecfbef55fe7ca0930a13083cbbd74533caa03a6ea"
+    },
+    {
+      "path": "src/crosscheck/hooks.py",
+      "bytes": 6368,
+      "sha256": "0dd21790acdb3df369a860ec50c2dde004d57fad4319cd00f5352731be7dc6f7"
+    },
+    {
+      "path": "src/crosscheck/hostinfo.py",
+      "bytes": 6086,
+      "sha256": "3d39d17d34586df71c00cdc6816290a0dc17371245e1fd6c381b6017576a74a1"
+    },
+    {
+      "path": "src/crosscheck/ledger.py",
+      "bytes": 8123,
+      "sha256": "4fae05422a5a03e789ba6017f22139a635becc7bc6df34a4585ef491b1547198"
+    },
+    {
+      "path": "src/crosscheck/net.py",
+      "bytes": 3400,
+      "sha256": "3ff297a3e43a484a69c2a12640717eeb19bd53c8a83632e1fd3e9a8af1deb977"
+    },
+    {
+      "path": "src/crosscheck/planner.py",
+      "bytes": 18383,
+      "sha256": "332c73e2a1bfa94ed626a122a5c8a9e03f7547712694c9533e25e04591a50d51"
+    },
+    {
+      "path": "src/crosscheck/profiles.py",
+      "bytes": 7272,
+      "sha256": "dad741d66e9c807453a262e82d9201b58ce97f198a9f53aecec9da6532474f73"
+    },
+    {
+      "path": "src/crosscheck/prompts.py",
+      "bytes": 12704,
+      "sha256": "3da507ee2bec9c4dfa3e2871784e55deddef84594d56426a5c8b6c401a5dc814"
+    },
+    {
+      "path": "src/crosscheck/secrets.py",
+      "bytes": 1660,
+      "sha256": "ecb788705ebd58b6682191d3543a1cd23a1bb64d0e87bdff023496f87cb1b4da"
+    },
+    {
+      "path": "src/crosscheck/server.py",
+      "bytes": 9706,
+      "sha256": "385e37871b23aa91ed60333b8190e3a856dcc674138bf515a26a6d89f272299f"
+    },
+    {
+      "path": "src/crosscheck/slots.py",
+      "bytes": 4604,
+      "sha256": "6ba3350ea9c6ef8bf6a621a85257381062d3d360d8d7e62270c7d84a3f881cb4"
+    },
+    {
+      "path": "tests/conftest.py",
+      "bytes": 6782,
+      "sha256": "d93c41c82dfafb41a670076bb76fded1af5a27c5b88f85d8e6ad5859f841d1a5"
+    },
+    {
+      "path": "tests/test_concurrency.py",
+      "bytes": 14383,
+      "sha256": "f6eef80b774fc9b40645a10ddaaadc842d515b065266deecc8c231e304958c14"
+    },
+    {
+      "path": "tests/test_cowork_helper.py",
+      "bytes": 4771,
+      "sha256": "f3d297d73a6f292cd043a41995171661361edeefc5993a5903d81aac3537d107"
+    },
+    {
+      "path": "tests/test_engine.py",
+      "bytes": 22642,
+      "sha256": "b42746b9170de4761530931420967191db2cdfa492912d895b9062754cd49649"
+    },
+    {
+      "path": "tests/test_public_export.py",
+      "bytes": 8176,
+      "sha256": "d6500ac36c50a20aeda2b702e5c38925c0019e787ca1b0234b78b1608f019948"
+    },
+    {
+      "path": "tests/test_publication_candidate.py",
+      "bytes": 4811,
+      "sha256": "7d0d7f2e4e16d0fffcb8a954c5d36ebb0cbf70d2279383541db647ba41c032da"
+    },
+    {
+      "path": "tests/test_review_findings.py",
+      "bytes": 17815,
+      "sha256": "9f67ed68f6b8bc05607935e00467ddd18bef192c0a3fba83bec7a2748b69731e"
+    },
+    {
+      "path": "tests/test_units.py",
+      "bytes": 13708,
+      "sha256": "068699b9074b962a95b0e9ba9f680bc1c498bec9ee173046734e9fa3b6cd19b1"
+    }
+  ],
+  "license_spdx": "MIT",
+  "copyright": "Copyright (c) 2026 Jacob Davis",
+  "license_adopted_date": "2026-11-29",
+  "public_repository_url": "https://github.com/Methos801/crosscheck-public",
+  "public_source_date": "2026-11-29",
+  "publication_scope": "Reviewed source, synthetic demonstrations, documentation and media; fresh public history."
+}

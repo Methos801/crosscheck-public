@@ -1,0 +1,446 @@
+{
+  "schema_version": 1,
+  "candidate_version": "0.2.2.dev0",
+  "prepared_date": "2026-11-29",
+  "date_timezone": "America/New_York",
+  "scope": "Dated MIT preparation baseline. The public_source_revision section separately records the public-copy checks after publication wording changes.",
+  "regression": {
+    "executed_at_utc": "2026-11-29T05:29:26.519727+00:00",
+    "command_summary": "python -m pytest -q; JUnit results retained in the preparation records.",
+    "exit_code": 0,
+    "counts": {
+      "tests": 105,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 105,
+      "warnings": 2,
+      "pytest_reported_seconds": 40.85
+    },
+    "environment": {
+      "python": "3.12.14",
+      "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+      "package_versions": {
+        "pytest": "9.2.0",
+        "pytest-timeout": "2.4.0",
+        "mcp": "1.29.0",
+        "setuptools": "84.2.1",
+        "build": "1.6.1",
+        "pip": "26.2.2"
+      },
+      "git_version": "git version 2.56.1",
+      "dependency_installation": "Reused temporary test-dependency overlay, not a fresh dependency solve."
+    },
+    "exporter_case_count": 12,
+    "warnings": [
+      {
+        "origin": "AnyIO pytest plugin",
+        "message": "PytestRemovedIn10Warning: private _pytest.python.CallSpec2 was renamed to _pytest.python.CallSpec."
+      },
+      {
+        "origin": "Pydantic settings",
+        "message": "IncompleteFieldDefinitionWarning: lifespan annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value."
+      }
+    ],
+    "source_and_tests_unchanged_during_run": true,
+    "source_and_test_sha256": {
+      "src/crosscheck/__init__.py": "7901fbda5e4452c6fedd2c3d83adbc2a929b08c494788d4c59bbb2118c1862a6",
+      "src/crosscheck/__main__.py": "13a1a5b340cdcfc1902b62be90e508c7c71886000d5bf087e7854aadf09fb35e",
+      "src/crosscheck/calibrate.py": "f07bf4697e3ae74963934377cfbf67baee817234f65ef0792a6a229d3d190a33",
+      "src/crosscheck/cli.py": "d7287039b1fcd898357a5a6309b1cae8050140d5f3af0e8f430a9e136b30b67d",
+      "src/crosscheck/config.py": "8b1b299a92de7421eb2e8342803cb12929b001c975949901c56a5e8c9b24e8dc",
+      "src/crosscheck/discovery.py": "fe0b24bdae44c602d6334dc4eac58174c103f7440807e72be511f138f049955e",
+      "src/crosscheck/dispatch.py": "3278d6020ef66544534dd141ec5542a6593f5dd089ce06761f01f64e537dd20a",
+      "src/crosscheck/endpoint_state.py": "e03a5819633fd924d3443825035c0f912243454b925bcf46118eeefbc8ce3cef",
+      "src/crosscheck/engine.py": "286a92c4022ece288fa877548e80d0676aa278d5ba5780052c81de0dbc3c2309",
+      "src/crosscheck/findings.py": "f05f2abff77250a2ebdaaf6ecfbef55fe7ca0930a13083cbbd74533caa03a6ea",
+      "src/crosscheck/hooks.py": "0dd21790acdb3df369a860ec50c2dde004d57fad4319cd00f5352731be7dc6f7",
+      "src/crosscheck/hostinfo.py": "3d39d17d34586df71c00cdc6816290a0dc17371245e1fd6c381b6017576a74a1",
+      "src/crosscheck/ledger.py": "4fae05422a5a03e789ba6017f22139a635becc7bc6df34a4585ef491b1547198",
+      "src/crosscheck/net.py": "3ff297a3e43a484a69c2a12640717eeb19bd53c8a83632e1fd3e9a8af1deb977",
+      "src/crosscheck/planner.py": "332c73e2a1bfa94ed626a122a5c8a9e03f7547712694c9533e25e04591a50d51",
+      "src/crosscheck/profiles.py": "dad741d66e9c807453a262e82d9201b58ce97f198a9f53aecec9da6532474f73",
+      "src/crosscheck/prompts.py": "3da507ee2bec9c4dfa3e2871784e55deddef84594d56426a5c8b6c401a5dc814",
+      "src/crosscheck/secrets.py": "ecb788705ebd58b6682191d3543a1cd23a1bb64d0e87bdff023496f87cb1b4da",
+      "src/crosscheck/server.py": "385e37871b23aa91ed60333b8190e3a856dcc674138bf515a26a6d89f272299f",
+      "src/crosscheck/slots.py": "6ba3350ea9c6ef8bf6a621a85257381062d3d360d8d7e62270c7d84a3f881cb4",
+      "tests/conftest.py": "d93c41c82dfafb41a670076bb76fded1af5a27c5b88f85d8e6ad5859f841d1a5",
+      "tests/test_concurrency.py": "f6eef80b774fc9b40645a10ddaaadc842d515b065266deecc8c231e304958c14",
+      "tests/test_cowork_helper.py": "f3d297d73a6f292cd043a41995171661361edeefc5993a5903d81aac3537d107",
+      "tests/test_engine.py": "b42746b9170de4761530931420967191db2cdfa492912d895b9062754cd49649",
+      "tests/test_public_export.py": "d6500ac36c50a20aeda2b702e5c38925c0019e787ca1b0234b78b1608f019948",
+      "tests/test_publication_candidate.py": "7d0d7f2e4e16d0fffcb8a954c5d36ebb0cbf70d2279383541db647ba41c032da",
+      "tests/test_review_findings.py": "9f67ed68f6b8bc05607935e00467ddd18bef192c0a3fba83bec7a2748b69731e",
+      "tests/test_units.py": "068699b9074b962a95b0e9ba9f680bc1c498bec9ee173046734e9fa3b6cd19b1",
+      "scripts/prepare_public_export.py": "cec5a9fb2a8fcaeaccfdf1901fbf3a8664eb60d228d6395a4aabbc81e5f2251c",
+      "README.md": "5cd6ae482c1e262db9727b549e6dd75a12a825360e2e09524054e47a70f06932",
+      "pyproject.toml": "de144e7e490aa3408f401512a553696f8baee33f7a6f30155fb6b48fd93dd9b2",
+      "LICENSE": "67c5d668f01b4c47d236443bd29d85f793101c83a2633da26e3e86a82cb7ac18",
+      "adapters/cowork/crosscheck-cowork/scripts/cc.py": "69366c1c5a9e039b6e58860008ba77c1ccba5074c79ee228dfa96462b4c8079d",
+      "adapters/cowork/crosscheck-documents/scripts/cc.py": "69366c1c5a9e039b6e58860008ba77c1ccba5074c79ee228dfa96462b4c8079d",
+      "adapters/cowork/crosscheck-verify/scripts/cc.py": "69366c1c5a9e039b6e58860008ba77c1ccba5074c79ee228dfa96462b4c8079d"
+    },
+    "network_scope": "Test suite uses synthetic loopback HTTP mock servers; no live model or native host qualification is asserted.",
+    "cowork_helper_case_count": 6
+  },
+  "installed_wheel": {
+    "executed_at_utc": "2026-11-29T05:29:29.740057+00:00",
+    "install": "built wheel installed with --no-index --no-deps into a separate temporary venv with system-site-packages",
+    "fresh_dependency_resolution": false,
+    "network_operations_attempted_by_smoke": 0,
+    "network_guard": "Installed CLI startup audit hook rejects and records socket connection/name-resolution attempts.",
+    "model_inferences": 0,
+    "host_agents_launched": 0,
+    "version_stdout": "0.2.2.dev0",
+    "import_is_outside_candidate_source": true,
+    "default_gate": {
+      "exit_code": 0,
+      "decision": "WARN",
+      "problems": [
+        "T0 unit review missing/stale: pending.py",
+        "verification record missing after the last change (what you ran, real-use scenarios, what was NOT exercised)"
+      ],
+      "next": [
+        "Run crosscheck_review_start(tier='t0'); for packets it delegates, run cheap subagents with crosscheck_packet_prompt and record with crosscheck_record_review.",
+        "Run the real-use rehearsals, then crosscheck_record_verification with commands, scenarios, results and not_exercised."
+      ]
+    },
+    "enforce_gate": {
+      "exit_code": 2,
+      "decision": "BLOCK",
+      "problems": [
+        "T0 unit review missing/stale: pending.py",
+        "verification record missing after the last change (what you ran, real-use scenarios, what was NOT exercised)"
+      ],
+      "next": [
+        "Run crosscheck_review_start(tier='t0'); for packets it delegates, run cheap subagents with crosscheck_packet_prompt and record with crosscheck_record_review.",
+        "Run the real-use rehearsals, then crosscheck_record_verification with commands, scenarios, results and not_exercised."
+      ]
+    },
+    "error_control": {
+      "command": "crosscheck not-a-command",
+      "exit_code": 2,
+      "stdout": "",
+      "valid_block_json": false,
+      "accepted_as_block": false
+    },
+    "result": "passed",
+    "wheel_sha256": "7c58e853226d7fa05ecb06c4eae62b52a17d70a009e685961fa9980d95142adb",
+    "wheel_bytes": 79228,
+    "runtime_file_count": 20,
+    "runtime_file_sha256": {
+      "crosscheck/__init__.py": "7901fbda5e4452c6fedd2c3d83adbc2a929b08c494788d4c59bbb2118c1862a6",
+      "crosscheck/__main__.py": "13a1a5b340cdcfc1902b62be90e508c7c71886000d5bf087e7854aadf09fb35e",
+      "crosscheck/calibrate.py": "f07bf4697e3ae74963934377cfbf67baee817234f65ef0792a6a229d3d190a33",
+      "crosscheck/cli.py": "d7287039b1fcd898357a5a6309b1cae8050140d5f3af0e8f430a9e136b30b67d",
+      "crosscheck/config.py": "8b1b299a92de7421eb2e8342803cb12929b001c975949901c56a5e8c9b24e8dc",
+      "crosscheck/discovery.py": "fe0b24bdae44c602d6334dc4eac58174c103f7440807e72be511f138f049955e",
+      "crosscheck/dispatch.py": "3278d6020ef66544534dd141ec5542a6593f5dd089ce06761f01f64e537dd20a",
+      "crosscheck/endpoint_state.py": "e03a5819633fd924d3443825035c0f912243454b925bcf46118eeefbc8ce3cef",
+      "crosscheck/engine.py": "286a92c4022ece288fa877548e80d0676aa278d5ba5780052c81de0dbc3c2309",
+      "crosscheck/findings.py": "f05f2abff77250a2ebdaaf6ecfbef55fe7ca0930a13083cbbd74533caa03a6ea",
+      "crosscheck/hooks.py": "0dd21790acdb3df369a860ec50c2dde004d57fad4319cd00f5352731be7dc6f7",
+      "crosscheck/hostinfo.py": "3d39d17d34586df71c00cdc6816290a0dc17371245e1fd6c381b6017576a74a1",
+      "crosscheck/ledger.py": "4fae05422a5a03e789ba6017f22139a635becc7bc6df34a4585ef491b1547198",
+      "crosscheck/net.py": "3ff297a3e43a484a69c2a12640717eeb19bd53c8a83632e1fd3e9a8af1deb977",
+      "crosscheck/planner.py": "332c73e2a1bfa94ed626a122a5c8a9e03f7547712694c9533e25e04591a50d51",
+      "crosscheck/profiles.py": "dad741d66e9c807453a262e82d9201b58ce97f198a9f53aecec9da6532474f73",
+      "crosscheck/prompts.py": "3da507ee2bec9c4dfa3e2871784e55deddef84594d56426a5c8b6c401a5dc814",
+      "crosscheck/secrets.py": "ecb788705ebd58b6682191d3543a1cd23a1bb64d0e87bdff023496f87cb1b4da",
+      "crosscheck/server.py": "385e37871b23aa91ed60333b8190e3a856dcc674138bf515a26a6d89f272299f",
+      "crosscheck/slots.py": "6ba3350ea9c6ef8bf6a621a85257381062d3d360d8d7e62270c7d84a3f881cb4"
+    },
+    "current_readme_embedded_in_wheel_metadata": true,
+    "readme_sha256": "5cd6ae482c1e262db9727b549e6dd75a12a825360e2e09524054e47a70f06932",
+    "pyproject_sha256": "de144e7e490aa3408f401512a553696f8baee33f7a6f30155fb6b48fd93dd9b2",
+    "license_sha256": "67c5d668f01b4c47d236443bd29d85f793101c83a2633da26e3e86a82cb7ac18",
+    "rebuilt_from_current_candidate_source": true,
+    "same_runtime_hashes_as_complete_regression_run": true,
+    "license_metadata": {
+      "license_expression": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "metadata_version": "2.4",
+      "wheel_license_path": "crosscheck-0.2.2.dev0.dist-info/licenses/LICENSE",
+      "source_build_wheel_and_installed_license_bytes_identical": true,
+      "installed_metadata_matches_wheel": true
+    }
+  },
+  "resource_rerun": {
+    "scenarios": 7,
+    "assertions": 28,
+    "all_assertions_passed": true,
+    "network_requests_attempted": 0,
+    "model_inferences": 0,
+    "host_agents_launched": 0
+  },
+  "lifecycle_rerun": {
+    "events": 9,
+    "all_demo_assertions_passed": true,
+    "decisions": [
+      "BLOCK",
+      "BLOCK",
+      "REJECTED_STALE",
+      "BLOCK",
+      "PASS",
+      "BLOCK",
+      "PASS",
+      "BLOCK",
+      "PASS"
+    ]
+  },
+  "resolved_findings": [
+    {
+      "finding": "Inherited Git environment could redirect optional export initialization outside its destination.",
+      "resolution": "Strip all inherited GIT_* variables; disable global/system Git configuration; verify actual Git/worktree ownership, unborn main, no refs and no remotes before reporting success.",
+      "changed_files": [
+        "scripts/prepare_public_export.py",
+        "tests/test_public_export.py"
+      ],
+      "regression": "test_git_initialization_ignores_hostile_inherited_paths_and_configuration",
+      "synthetic_hostile_inputs": [
+        "GIT_DIR",
+        "GIT_WORK_TREE",
+        "GIT_OBJECT_DIRECTORY",
+        "GIT_CONFIG_GLOBAL",
+        "GIT_CONFIG_SYSTEM",
+        "GIT_CONFIG_COUNT",
+        "GIT_CONFIG_KEY_0",
+        "GIT_CONFIG_VALUE_0",
+        "GIT_CONFIG_PARAMETERS"
+      ],
+      "observed": "Outside directory contents unchanged; destination owns its .git, empty main branch, no refs or remotes.",
+      "targeted_result": "12 passed, 1 existing AnyIO warning in 0.08 seconds"
+    },
+    {
+      "finding": "Windows text-mode extraction changed line endings after the receipt bytes were computed.",
+      "resolution": "All three helpers compute UTF-8 text_bytes once, write those bytes in binary mode, and hash the same bytes; recheck continues to inspect raw on-disk bytes.",
+      "changed_files": [
+        "adapters/cowork/crosscheck-cowork/scripts/cc.py",
+        "adapters/cowork/crosscheck-documents/scripts/cc.py",
+        "adapters/cowork/crosscheck-verify/scripts/cc.py",
+        "tests/test_cowork_helper.py"
+      ],
+      "regression": "test_cowork_recheck_detects_stale_original_and_altered_reviewed_copy",
+      "observed": "Initial Windows CI reproduced the false changed-copy result; corrected helper tests and full105-test local suite passed. Exact-commit CI results are separate.",
+      "targeted_result": "6 helper tests passed",
+      "helper_sha256": "69366c1c5a9e039b6e58860008ba77c1ccba5074c79ee228dfa96462b4c8079d"
+    }
+  ],
+  "not_established": [
+    "Fresh dependency resolution or a clean installation without inherited packages",
+    "Windows/macOS candidate execution in this local run",
+    "Live model quality, latency, cost or native-host behavior",
+    "An independent security or ownership attestation",
+    "Public deployment"
+  ],
+  "remote_ci": "Inspect the branch Actions results separately; this local record does not assert remote CI success.",
+  "presentation_check": {
+    "browser": "Desktop Chromium",
+    "observed": [
+      "All four principal views opened",
+      "Proactive split displayed two local targets, four host targets and thirteen windows",
+      "Later negative-input case displayed BLOCK and corrected case displayed PASS",
+      "Current validation document rendered 105 passing tests",
+      "Publication document rendered without a private clone URL",
+      "New narrated video played at the 40-second chapter with duration 140 seconds and 1920x1080 dimensions",
+      "Screen text track was correctly named and initially off"
+    ],
+    "not_repeated": [
+      "Every browser",
+      "Native mobile-device testing",
+      "Full narration transcript verification"
+    ],
+    "page_build": {
+      "embedded_complete_documents": 53,
+      "idempotent_rebuild": true,
+      "mit_license_source_included": true,
+      "complete_source_text_matches_current_files": true
+    },
+    "browser_check_scope": "Pre-MIT page revision; the license-only source-reader and text refresh was checked statically against current files."
+  },
+  "initial_ci_finding": {
+    "linux_jobs_passed": 4,
+    "windows_jobs_failed": 4,
+    "failure": "One identical extraction/recheck failure in each Windows lane; implicit CRLF translation disagreed with the LF receipt.",
+    "windows_test_counts_per_lane": {
+      "passed": 103,
+      "failed": 1,
+      "skipped": 1
+    },
+    "correction": "Canonical byte writer and byte-to-receipt regression; subsequent exact-commit CI must be inspected separately."
+  },
+  "license_adoption": {
+    "spdx": "MIT",
+    "file": "LICENSE",
+    "copyright": "Copyright (c) 2026 Jacob Davis",
+    "adopted_date": "2026-11-29",
+    "sha256": "67c5d668f01b4c47d236443bd29d85f793101c83a2633da26e3e86a82cb7ac18",
+    "license_in_built_and_installed_package": true
+  },
+  "public_source_revision": {
+    "candidate_version": "0.2.2.dev0",
+    "prepared_date": "2026-11-29",
+    "date_timezone": "America/New_York",
+    "scope": "Local validation of the public-source copy, including its updated README. Public CI is recorded by GitHub against the exact published commit.",
+    "repository_url": "https://github.com/Methos801/crosscheck-public",
+    "regression": {
+      "executed_at_utc": "2026-11-29T17:49:28.117544+00:00",
+      "exit_code": 0,
+      "counts": {
+        "tests": 105,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 105,
+        "warnings": 2,
+        "pytest_reported_seconds": 39.04
+      },
+      "warnings": [
+        "AnyIO pytest private API deprecation: CallSpec2 was renamed to CallSpec.",
+        "Pydantic settings unresolved lifespan forward reference."
+      ],
+      "source_and_tests_unchanged_during_run": true,
+      "network_scope": "Test suite uses synthetic loopback HTTP mock servers; no live model or native host qualification is asserted.",
+      "exporter_case_count": 12,
+      "command_summary": "python -m pytest -q; detailed execution receipt retained with publication preparation.",
+      "source_and_test_sha256": {
+        "src/crosscheck/__init__.py": "7901fbda5e4452c6fedd2c3d83adbc2a929b08c494788d4c59bbb2118c1862a6",
+        "src/crosscheck/__main__.py": "13a1a5b340cdcfc1902b62be90e508c7c71886000d5bf087e7854aadf09fb35e",
+        "src/crosscheck/calibrate.py": "f07bf4697e3ae74963934377cfbf67baee817234f65ef0792a6a229d3d190a33",
+        "src/crosscheck/cli.py": "d7287039b1fcd898357a5a6309b1cae8050140d5f3af0e8f430a9e136b30b67d",
+        "src/crosscheck/config.py": "8b1b299a92de7421eb2e8342803cb12929b001c975949901c56a5e8c9b24e8dc",
+        "src/crosscheck/discovery.py": "fe0b24bdae44c602d6334dc4eac58174c103f7440807e72be511f138f049955e",
+        "src/crosscheck/dispatch.py": "3278d6020ef66544534dd141ec5542a6593f5dd089ce06761f01f64e537dd20a",
+        "src/crosscheck/endpoint_state.py": "e03a5819633fd924d3443825035c0f912243454b925bcf46118eeefbc8ce3cef",
+        "src/crosscheck/engine.py": "286a92c4022ece288fa877548e80d0676aa278d5ba5780052c81de0dbc3c2309",
+        "src/crosscheck/findings.py": "f05f2abff77250a2ebdaaf6ecfbef55fe7ca0930a13083cbbd74533caa03a6ea",
+        "src/crosscheck/hooks.py": "0dd21790acdb3df369a860ec50c2dde004d57fad4319cd00f5352731be7dc6f7",
+        "src/crosscheck/hostinfo.py": "3d39d17d34586df71c00cdc6816290a0dc17371245e1fd6c381b6017576a74a1",
+        "src/crosscheck/ledger.py": "4fae05422a5a03e789ba6017f22139a635becc7bc6df34a4585ef491b1547198",
+        "src/crosscheck/net.py": "3ff297a3e43a484a69c2a12640717eeb19bd53c8a83632e1fd3e9a8af1deb977",
+        "src/crosscheck/planner.py": "332c73e2a1bfa94ed626a122a5c8a9e03f7547712694c9533e25e04591a50d51",
+        "src/crosscheck/profiles.py": "dad741d66e9c807453a262e82d9201b58ce97f198a9f53aecec9da6532474f73",
+        "src/crosscheck/prompts.py": "3da507ee2bec9c4dfa3e2871784e55deddef84594d56426a5c8b6c401a5dc814",
+        "src/crosscheck/secrets.py": "ecb788705ebd58b6682191d3543a1cd23a1bb64d0e87bdff023496f87cb1b4da",
+        "src/crosscheck/server.py": "385e37871b23aa91ed60333b8190e3a856dcc674138bf515a26a6d89f272299f",
+        "src/crosscheck/slots.py": "6ba3350ea9c6ef8bf6a621a85257381062d3d360d8d7e62270c7d84a3f881cb4",
+        "tests/conftest.py": "d93c41c82dfafb41a670076bb76fded1af5a27c5b88f85d8e6ad5859f841d1a5",
+        "tests/test_concurrency.py": "f6eef80b774fc9b40645a10ddaaadc842d515b065266deecc8c231e304958c14",
+        "tests/test_cowork_helper.py": "f3d297d73a6f292cd043a41995171661361edeefc5993a5903d81aac3537d107",
+        "tests/test_engine.py": "b42746b9170de4761530931420967191db2cdfa492912d895b9062754cd49649",
+        "tests/test_public_export.py": "d6500ac36c50a20aeda2b702e5c38925c0019e787ca1b0234b78b1608f019948",
+        "tests/test_publication_candidate.py": "7d0d7f2e4e16d0fffcb8a954c5d36ebb0cbf70d2279383541db647ba41c032da",
+        "tests/test_review_findings.py": "9f67ed68f6b8bc05607935e00467ddd18bef192c0a3fba83bec7a2748b69731e",
+        "tests/test_units.py": "068699b9074b962a95b0e9ba9f680bc1c498bec9ee173046734e9fa3b6cd19b1",
+        "scripts/prepare_public_export.py": "cec5a9fb2a8fcaeaccfdf1901fbf3a8664eb60d228d6395a4aabbc81e5f2251c",
+        "README.md": "be3a15668c3cc2d91e1460ccaa1e3baaa3cff1b09423e341914498317f5e162a",
+        "pyproject.toml": "de144e7e490aa3408f401512a553696f8baee33f7a6f30155fb6b48fd93dd9b2",
+        "LICENSE": "67c5d668f01b4c47d236443bd29d85f793101c83a2633da26e3e86a82cb7ac18",
+        "adapters/cowork/crosscheck-cowork/scripts/cc.py": "69366c1c5a9e039b6e58860008ba77c1ccba5074c79ee228dfa96462b4c8079d",
+        "adapters/cowork/crosscheck-documents/scripts/cc.py": "69366c1c5a9e039b6e58860008ba77c1ccba5074c79ee228dfa96462b4c8079d",
+        "adapters/cowork/crosscheck-verify/scripts/cc.py": "69366c1c5a9e039b6e58860008ba77c1ccba5074c79ee228dfa96462b4c8079d"
+      },
+      "environment": {
+        "python": "3.12.14",
+        "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+        "package_versions": {
+          "pytest": "9.2.0",
+          "pytest-timeout": "2.4.0",
+          "mcp": "1.29.0",
+          "setuptools": "84.2.1",
+          "build": "1.6.1",
+          "pip": "26.2.2"
+        },
+        "git_version": "git version 2.56.1"
+      }
+    },
+    "installed_wheel": {
+      "executed_at_utc": "2026-11-29T17:49:31.122098+00:00",
+      "install": "built wheel installed with --no-index --no-deps into a separate temporary venv with system-site-packages",
+      "fresh_dependency_resolution": false,
+      "network_operations_attempted_by_smoke": 0,
+      "network_guard": "Installed CLI startup audit hook rejects and records socket connection/name-resolution attempts.",
+      "model_inferences": 0,
+      "host_agents_launched": 0,
+      "version_stdout": "0.2.2.dev0",
+      "import_is_outside_candidate_source": true,
+      "default_gate": {
+        "exit_code": 0,
+        "decision": "WARN",
+        "problems": [
+          "T0 unit review missing/stale: pending.py",
+          "verification record missing after the last change (what you ran, real-use scenarios, what was NOT exercised)"
+        ],
+        "next": [
+          "Run crosscheck_review_start(tier='t0'); for packets it delegates, run cheap subagents with crosscheck_packet_prompt and record with crosscheck_record_review.",
+          "Run the real-use rehearsals, then crosscheck_record_verification with commands, scenarios, results and not_exercised."
+        ]
+      },
+      "enforce_gate": {
+        "exit_code": 2,
+        "decision": "BLOCK",
+        "problems": [
+          "T0 unit review missing/stale: pending.py",
+          "verification record missing after the last change (what you ran, real-use scenarios, what was NOT exercised)"
+        ],
+        "next": [
+          "Run crosscheck_review_start(tier='t0'); for packets it delegates, run cheap subagents with crosscheck_packet_prompt and record with crosscheck_record_review.",
+          "Run the real-use rehearsals, then crosscheck_record_verification with commands, scenarios, results and not_exercised."
+        ]
+      },
+      "error_control": {
+        "command": "crosscheck not-a-command",
+        "exit_code": 2,
+        "stdout": "",
+        "valid_block_json": false,
+        "accepted_as_block": false
+      },
+      "result": "passed",
+      "wheel_sha256": "8ad587395b6889701e4b7288d8d5f4a91666aec9cc86e4ae7c39b38b7b09ace7",
+      "wheel_bytes": 79462,
+      "runtime_file_count": 20,
+      "runtime_file_sha256": {
+        "crosscheck/__init__.py": "7901fbda5e4452c6fedd2c3d83adbc2a929b08c494788d4c59bbb2118c1862a6",
+        "crosscheck/__main__.py": "13a1a5b340cdcfc1902b62be90e508c7c71886000d5bf087e7854aadf09fb35e",
+        "crosscheck/calibrate.py": "f07bf4697e3ae74963934377cfbf67baee817234f65ef0792a6a229d3d190a33",
+        "crosscheck/cli.py": "d7287039b1fcd898357a5a6309b1cae8050140d5f3af0e8f430a9e136b30b67d",
+        "crosscheck/config.py": "8b1b299a92de7421eb2e8342803cb12929b001c975949901c56a5e8c9b24e8dc",
+        "crosscheck/discovery.py": "fe0b24bdae44c602d6334dc4eac58174c103f7440807e72be511f138f049955e",
+        "crosscheck/dispatch.py": "3278d6020ef66544534dd141ec5542a6593f5dd089ce06761f01f64e537dd20a",
+        "crosscheck/endpoint_state.py": "e03a5819633fd924d3443825035c0f912243454b925bcf46118eeefbc8ce3cef",
+        "crosscheck/engine.py": "286a92c4022ece288fa877548e80d0676aa278d5ba5780052c81de0dbc3c2309",
+        "crosscheck/findings.py": "f05f2abff77250a2ebdaaf6ecfbef55fe7ca0930a13083cbbd74533caa03a6ea",
+        "crosscheck/hooks.py": "0dd21790acdb3df369a860ec50c2dde004d57fad4319cd00f5352731be7dc6f7",
+        "crosscheck/hostinfo.py": "3d39d17d34586df71c00cdc6816290a0dc17371245e1fd6c381b6017576a74a1",
+        "crosscheck/ledger.py": "4fae05422a5a03e789ba6017f22139a635becc7bc6df34a4585ef491b1547198",
+        "crosscheck/net.py": "3ff297a3e43a484a69c2a12640717eeb19bd53c8a83632e1fd3e9a8af1deb977",
+        "crosscheck/planner.py": "332c73e2a1bfa94ed626a122a5c8a9e03f7547712694c9533e25e04591a50d51",
+        "crosscheck/profiles.py": "dad741d66e9c807453a262e82d9201b58ce97f198a9f53aecec9da6532474f73",
+        "crosscheck/prompts.py": "3da507ee2bec9c4dfa3e2871784e55deddef84594d56426a5c8b6c401a5dc814",
+        "crosscheck/secrets.py": "ecb788705ebd58b6682191d3543a1cd23a1bb64d0e87bdff023496f87cb1b4da",
+        "crosscheck/server.py": "385e37871b23aa91ed60333b8190e3a856dcc674138bf515a26a6d89f272299f",
+        "crosscheck/slots.py": "6ba3350ea9c6ef8bf6a621a85257381062d3d360d8d7e62270c7d84a3f881cb4"
+      },
+      "current_readme_embedded_in_wheel_metadata": true,
+      "readme_sha256": "be3a15668c3cc2d91e1460ccaa1e3baaa3cff1b09423e341914498317f5e162a",
+      "pyproject_sha256": "de144e7e490aa3408f401512a553696f8baee33f7a6f30155fb6b48fd93dd9b2",
+      "license_sha256": "67c5d668f01b4c47d236443bd29d85f793101c83a2633da26e3e86a82cb7ac18",
+      "rebuilt_from_current_candidate_source": true,
+      "same_runtime_hashes_as_complete_regression_run": true,
+      "license_metadata": {
+        "license_expression": "MIT",
+        "license_files": [
+          "LICENSE"
+        ],
+        "metadata_version": "2.4",
+        "wheel_license_path": "crosscheck-0.2.2.dev0.dist-info/licenses/LICENSE",
+        "source_build_wheel_and_installed_license_bytes_identical": true,
+        "installed_metadata_matches_wheel": true
+      }
+    },
+    "runtime_project_metadata_and_license_match_reviewed_mit_preparation": true,
+    "public_ci": "Inspect the public Actions workflow for the exact commit; this local receipt does not assert a future CI result."
+  }
+}

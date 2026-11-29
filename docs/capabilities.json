@@ -1,0 +1,476 @@
+{
+  "schema_version": 1,
+  "candidate_version": "0.2.2.dev0",
+  "source_baseline": "e060ef60abecccbe92473024e3be43839b3940cb",
+  "purpose": "Substantive, source-grounded public case study; no market-wide uniqueness or performance superiority claim.",
+  "positioning": "Frontier-led resource-aware orchestration and independent verification, implemented concretely for bounded code review.",
+  "evidence_legend": {
+    "implemented": "Source implementation exists; evidence and limits state what was exercised.",
+    "workflow-guidance": "Adapter procedure/instructions; do not equate with Python runtime capability.",
+    "proposed-direction": "Architecture and intended reuse, not a finished general-purpose capability."
+  },
+  "new_resource_fixture": {
+    "path": "demos/run_resource_demo.py",
+    "result": "docs/evidence/resource-demo.json",
+    "scenarios": 7,
+    "assertions_passed": 28,
+    "network_requests_attempted": 0,
+    "model_inferences": 0,
+    "host_agents_launched": 0
+  },
+  "capabilities": [
+    {
+      "id": "resource-discovery",
+      "title": "Resource and endpoint discovery",
+      "status": "implemented",
+      "claim": "Find configured/environment/loopback candidates, classify route scope and probe permitted servers for models.",
+      "sources": [
+        {
+          "path": "src/crosscheck/discovery.py",
+          "functions": [
+            "candidate_endpoints",
+            "scan",
+            "probe",
+            "_probe"
+          ]
+        },
+        {
+          "path": "src/crosscheck/net.py",
+          "functions": [
+            "classify_host"
+          ]
+        }
+      ],
+      "resource_demo_scenarios": [
+        "policy-exclusions"
+      ],
+      "evidence": "Source inspection plus offline candidate-policy decision; live discovery not exercised.",
+      "limits": [
+        "Probing permitted endpoints is network activity.",
+        "Provider APIs differ in loaded-state visibility.",
+        "Generic remote endpoints may require an explicit assume_available choice."
+      ]
+    },
+    {
+      "id": "model-eligibility",
+      "title": "Role- and state-aware model selection",
+      "status": "implemented",
+      "claim": "Select a role-eligible route using loaded state, profile priorities, context caps and remembered endpoint outcomes.",
+      "sources": [
+        {
+          "path": "src/crosscheck/discovery.py",
+          "functions": [
+            "routes"
+          ]
+        },
+        {
+          "path": "src/crosscheck/profiles.py",
+          "functions": [
+            "resolve"
+          ]
+        }
+      ],
+      "resource_demo_scenarios": [
+        "loaded-worker",
+        "policy-exclusions"
+      ],
+      "evidence": "Executed against synthetic provider observations by the actual core.",
+      "limits": [
+        "Heuristic priorities are not optimal quality/cost routing.",
+        "A loaded model is not proof that every external client is idle."
+      ]
+    },
+    {
+      "id": "optional-load-control",
+      "title": "Conditional local model loading",
+      "status": "implemented",
+      "claim": "When explicitly allowed, consider one load candidate per endpoint using known size, NVIDIA free VRAM, headroom and contention rules.",
+      "sources": [
+        {
+          "path": "src/crosscheck/discovery.py",
+          "functions": [
+            "routes",
+            "_estimate_gb"
+          ]
+        },
+        {
+          "path": "src/crosscheck/hostinfo.py",
+          "functions": [
+            "gpus",
+            "contention"
+          ]
+        },
+        {
+          "path": "src/crosscheck/dispatch.py",
+          "functions": [
+            "Route.ensure_loaded"
+          ]
+        }
+      ],
+      "resource_demo_scenarios": [
+        "contention"
+      ],
+      "evidence": "Actual route decisions executed; no model load requested.",
+      "limits": [
+        "Default candidate auto_load is never.",
+        "GPU discovery currently uses nvidia-smi; remote/AMD/Apple telemetry is not universal.",
+        "Rules can prevent loading; they do not preempt unrelated processes."
+      ]
+    },
+    {
+      "id": "bounded-packets",
+      "title": "Bounded source packets",
+      "status": "implemented",
+      "claim": "Create file review units and overlapping windows with source line numbers, prompt rules and context-aware estimated budgets.",
+      "sources": [
+        {
+          "path": "src/crosscheck/planner.py",
+          "functions": [
+            "t0_units"
+          ]
+        },
+        {
+          "path": "src/crosscheck/engine.py",
+          "functions": [
+            "_budget",
+            "t0_packets",
+            "packet_messages",
+            "packet_prompt"
+          ]
+        }
+      ],
+      "resource_demo_scenarios": [
+        "proactive-split"
+      ],
+      "evidence": "Actual six-file fixture produced thirteen windows and an issued host packet.",
+      "limits": [
+        "Token estimation is approximate.",
+        "Host packet prompts can contain a whole file, unlike local windows.",
+        "The fixture limits are illustrative settings, not universal recommendations."
+      ]
+    },
+    {
+      "id": "proactive-hybrid-split",
+      "title": "Proactive local/host partition",
+      "status": "implemented",
+      "claim": "Keep smaller whole-file groups within the configured local rounds and return overflow for host agents before local failure.",
+      "sources": [
+        {
+          "path": "src/crosscheck/engine.py",
+          "functions": [
+            "split_packets",
+            "_whole_targets",
+            "_delegation",
+            "_run",
+            "Job.wait"
+          ]
+        }
+      ],
+      "resource_demo_scenarios": [
+        "proactive-split"
+      ],
+      "evidence": "Actual partition executed: two local groups and four host groups; source and prior concurrency tests cover early status behavior.",
+      "limits": [
+        "The host must launch and manage its agents.",
+        "The rounds budget is not a measured duration guarantee.",
+        "No single file group is split between local and host ownership."
+      ]
+    },
+    {
+      "id": "shared-slots",
+      "title": "Shared request capacity",
+      "status": "implemented",
+      "claim": "Use OS-backed endpoint and machine leases shared by CrossCheck processes on one machine; return explicit fallback when a lease cannot be obtained.",
+      "sources": [
+        {
+          "path": "src/crosscheck/slots.py",
+          "functions": [
+            "try_acquire",
+            "acquire",
+            "in_use",
+            "Lease.release"
+          ]
+        },
+        {
+          "path": "src/crosscheck/engine.py",
+          "functions": [
+            "_run"
+          ]
+        }
+      ],
+      "resource_demo_scenarios": [
+        "busy-fallback"
+      ],
+      "evidence": "Actual held-lease and busy-engine execution; inherited tests separately cover cross-process/crash behavior.",
+      "limits": [
+        "Does not control unrelated clients or coordinate all computers using a remote server.",
+        "Timed-out provider generation may continue.",
+        "Zero wait in the demo differs from the forty-five-second built-in wait."
+      ]
+    },
+    {
+      "id": "available-without-local",
+      "title": "Explicit host fallback",
+      "status": "implemented",
+      "claim": "When local routes are absent or occupied, return accounted-for file/seam targets and suggested host agent roles.",
+      "sources": [
+        {
+          "path": "src/crosscheck/engine.py",
+          "functions": [
+            "_run",
+            "_delegation",
+            "_whole_targets"
+          ]
+        }
+      ],
+      "resource_demo_scenarios": [
+        "busy-fallback",
+        "unavailable-fallback"
+      ],
+      "evidence": "Actual engine returned six handoffs with no fabricated local review records.",
+      "limits": [
+        "A returned handoff is not a launched or completed host task.",
+        "Host tools, account permissions and available models govern execution."
+      ]
+    },
+    {
+      "id": "review-hierarchy",
+      "title": "File, seam and system review",
+      "status": "implemented",
+      "claim": "Scale review requirements to the change; derive related-file groups and issue a system-integrator brief to the head.",
+      "sources": [
+        {
+          "path": "src/crosscheck/engine.py",
+          "functions": [
+            "requirements",
+            "t2_brief"
+          ]
+        },
+        {
+          "path": "src/crosscheck/planner.py",
+          "functions": [
+            "edges",
+            "clusters"
+          ]
+        },
+        {
+          "path": "src/crosscheck/prompts.py",
+          "functions": [
+            "t2_brief"
+          ]
+        }
+      ],
+      "resource_demo_scenarios": [
+        "head-system-review"
+      ],
+      "evidence": "Actual fixture generated one five-file seam cluster, T2 and verification requirements.",
+      "limits": [
+        "Dependency grouping is heuristic, not complete semantic analysis.",
+        "The fixture generated review guidance; no reviewer performed T0, T1 or T2."
+      ]
+    },
+    {
+      "id": "freshness",
+      "title": "Source-bound review freshness",
+      "status": "implemented",
+      "claim": "Bind tickets and records to source fingerprints and reject or discard work that no longer covers current bytes.",
+      "sources": [
+        {
+          "path": "src/crosscheck/engine.py",
+          "functions": [
+            "_record_local",
+            "_issue_ticket",
+            "record_review",
+            "status"
+          ]
+        },
+        {
+          "path": "src/crosscheck/planner.py",
+          "functions": [
+            "fingerprint"
+          ]
+        }
+      ],
+      "resource_demo_scenarios": [],
+      "evidence": "Existing actual-core nine-event evidence fixture and inherited tests.",
+      "limits": [
+        "Local writable records are not independent or tamper-proof attestation.",
+        "A matching fingerprint does not prove review quality."
+      ]
+    },
+    {
+      "id": "finding-correspondence",
+      "title": "Source correspondence and adjudication",
+      "status": "implemented",
+      "claim": "Validate review envelopes and compare cited finding text with supplied source before accepting findings.",
+      "sources": [
+        {
+          "path": "src/crosscheck/findings.py",
+          "functions": [
+            "envelope_problems",
+            "locate",
+            "normalize"
+          ]
+        },
+        {
+          "path": "src/crosscheck/engine.py",
+          "functions": [
+            "record_review",
+            "resolve"
+          ]
+        }
+      ],
+      "resource_demo_scenarios": [],
+      "evidence": "Source inspection and inherited finding-validation tests.",
+      "limits": [
+        "Text normalization and partial matching are allowed.",
+        "Whole-quote accuracy and semantic support need independent judgment."
+      ]
+    },
+    {
+      "id": "session-continuity",
+      "title": "Session and unfinished-work continuity",
+      "status": "implemented",
+      "claim": "Retain the session baseline through resume and carry unfinished work into a new session instead of silently reclassifying it.",
+      "sources": [
+        {
+          "path": "src/crosscheck/engine.py",
+          "functions": [
+            "start_session",
+            "_inherit_unfinished",
+            "scope"
+          ]
+        }
+      ],
+      "resource_demo_scenarios": [],
+      "evidence": "Source and inherited session regression tests.",
+      "limits": [
+        "Baseline accounting is not perfect authorship attribution for concurrent edits."
+      ]
+    },
+    {
+      "id": "verification-records",
+      "title": "Recorded verification and proportional completion handling",
+      "status": "implemented",
+      "claim": "Record commands, scenarios, results and unexercised areas against current scope; report WARN or BLOCK according to mode.",
+      "sources": [
+        {
+          "path": "src/crosscheck/engine.py",
+          "functions": [
+            "record_verification",
+            "gate"
+          ]
+        },
+        {
+          "path": "src/crosscheck/hooks.py",
+          "functions": [
+            "handle"
+          ]
+        }
+      ],
+      "resource_demo_scenarios": [],
+      "evidence": "Existing actual-core evidence lifecycle; inherited candidate CLI/default regressions.",
+      "limits": [
+        "The general API records supplied outcomes; it does not execute/authenticate them.",
+        "Hooks can fail open and release after consecutive blocks.",
+        "Native-host behavior requires its own qualification."
+      ]
+    },
+    {
+      "id": "calibration",
+      "title": "Empirical route tuning",
+      "status": "implemented",
+      "claim": "Score a small planted-defect and clean-control corpus and incorporate calibration into profile priorities.",
+      "sources": [
+        {
+          "path": "src/crosscheck/calibrate.py",
+          "functions": [
+            "run",
+            "score",
+            "score_control"
+          ]
+        },
+        {
+          "path": "src/crosscheck/profiles.py",
+          "functions": [
+            "resolve"
+          ]
+        }
+      ],
+      "resource_demo_scenarios": [],
+      "evidence": "Source and inherited scoring tests; no live calibration in this revision.",
+      "limits": [
+        "A small corpus does not establish broad model quality or production ranking."
+      ]
+    },
+    {
+      "id": "surfaces",
+      "title": "CLI, MCP and host adapters",
+      "status": "implemented",
+      "claim": "Expose common core operations through CLI/MCP and provide host-specific instruction/hook packages.",
+      "sources": [
+        {
+          "path": "src/crosscheck/cli.py",
+          "functions": [
+            "main"
+          ]
+        },
+        {
+          "path": "src/crosscheck/server.py",
+          "functions": [
+            "crosscheck_scan",
+            "crosscheck_plan",
+            "crosscheck_review_start",
+            "crosscheck_review_status",
+            "crosscheck_gate"
+          ]
+        }
+      ],
+      "resource_demo_scenarios": [],
+      "evidence": "Source and inherited CLI/protocol tests.",
+      "limits": [
+        "Full native Claude Code/Codex/Copilot lifecycle remains unqualified in this preparation.",
+        "A common interface is not evidence of identical behavior across hosts."
+      ]
+    },
+    {
+      "id": "cowork",
+      "title": "Related Cowork code/document workflow",
+      "status": "workflow-guidance",
+      "claim": "Apply related task decomposition, extraction receipts and independent verification procedures through three Cowork skills.",
+      "sources": [
+        {
+          "path": "adapters/cowork/README.md",
+          "functions": []
+        },
+        {
+          "path": "adapters/cowork/crosscheck-cowork/scripts/cc.py",
+          "functions": []
+        }
+      ],
+      "resource_demo_scenarios": [],
+      "evidence": "Inherited offline helper regressions; owner-reported live observations remain separately labeled.",
+      "limits": [
+        "This adapter does not provide the Python core local routing or native stop enforcement."
+      ]
+    },
+    {
+      "id": "cogen-direction",
+      "title": "Broader provider-independent work orchestration",
+      "status": "proposed-direction",
+      "claim": "Reuse bounded worker contracts, resource discovery, source/evidence identities and head-level integration in broader work systems.",
+      "sources": [
+        {
+          "path": "docs/architecture.md",
+          "functions": []
+        }
+      ],
+      "resource_demo_scenarios": [],
+      "evidence": "Architectural inference and user-described CoGen direction.",
+      "limits": [
+        "The current Python core does not schedule arbitrary professional tasks.",
+        "No universal provider/runtime compatibility or orchestration benchmark is claimed."
+      ]
+    }
+  ]
+}

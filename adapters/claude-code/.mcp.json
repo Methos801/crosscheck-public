@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "crosscheck": { "command": "crosscheck", "args": ["serve"] }
+  }
+}

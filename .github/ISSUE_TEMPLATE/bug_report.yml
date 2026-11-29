@@ -1,0 +1,49 @@
+name: Bug report
+description: Report a reproducible, sanitized failure.
+title: "Bug: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use the private security reporting flow for suspected vulnerabilities. Do not include secrets, private source, document text, internal hostnames, or raw personal configuration. The static demonstration, Python core, native hosts, and Cowork adapter are different execution paths.
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Affected surface
+      options:
+        - Python CLI
+        - MCP server
+        - Native host hook or adapter
+        - Cowork code workflow
+        - Cowork document workflow
+        - Static demonstration
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions and environment
+      description: Include core, adapter, host, OS, Python, and MCP SDK versions that apply. Identify facts you could not determine.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: Provide complete synthetic reproduction steps and the relevant sanitized configuration.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and observed behavior
+      description: Include actual exit code and structured decision when relevant. Identify any version or fingerprint mismatch.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized evidence and limits
+      description: Provide only the evidence needed to reproduce the issue and state what was not exercised.
+    validations:
+      required: true

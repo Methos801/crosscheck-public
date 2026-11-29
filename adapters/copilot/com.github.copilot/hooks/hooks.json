@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      { "type": "command", "bash": "crosscheck hook session-start", "powershell": "crosscheck hook session-start", "timeoutSec": 30 }
+    ],
+    "agentStop": [
+      { "type": "command", "bash": "crosscheck hook stop", "powershell": "crosscheck hook stop", "timeoutSec": 60 }
+    ]
+  }
+}

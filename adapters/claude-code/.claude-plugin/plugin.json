@@ -1,0 +1,9 @@
+{
+  "name": "crosscheck",
+  "version": "0.2.2-dev.0",
+  "description": "Advisory hybrid review and verification for coding agents with resource-aware routing and versioned evidence",
+  "author": {
+    "name": "Methos801"
+  },
+  "repository": "https://github.com/Methos801/crosscheck-public"
+}

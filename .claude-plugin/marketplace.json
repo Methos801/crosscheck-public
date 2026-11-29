@@ -1,0 +1,14 @@
+{
+  "name": "crosscheck",
+  "owner": {
+    "name": "Methos801"
+  },
+  "plugins": [
+    {
+      "name": "crosscheck",
+      "source": "./adapters/claude-code",
+      "description": "Advisory hybrid review and verification for coding agents with resource-aware routing and versioned evidence",
+      "version": "0.2.2-dev.0"
+    }
+  ]
+}

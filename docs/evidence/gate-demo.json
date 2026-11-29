@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "demo": "synthetic-evidence-lifecycle",
+  "crosscheck_version": "0.2.2.dev0",
+  "all_demo_assertions_passed": true,
+  "engine": "actual CrossCheck Python engine",
+  "reviewer": "scripted fixtures; no model",
+  "network_calls": 0,
+  "repository": "disposable synthetic repository removed after run",
+  "scope": "Gate bookkeeping, stale tickets, changing bytes, and actual fixture test outcomes",
+  "does_not_establish": [
+    "model review quality",
+    "native host integration",
+    "production readiness",
+    "cost savings"
+  ],
+  "events": [
+    {
+      "stage": "missing-current-reviews",
+      "decision": "BLOCK",
+      "missing_count": 6,
+      "scope_files": [
+        "demo_shop/checkout.py",
+        "demo_shop/pricing.py",
+        "demo_shop/totals.py"
+      ]
+    },
+    {
+      "stage": "planted-defect-and-failing-verification",
+      "decision": "BLOCK",
+      "missing_count": 5,
+      "scope_files": [
+        "demo_shop/checkout.py",
+        "demo_shop/pricing.py",
+        "demo_shop/totals.py"
+      ],
+      "checks": [
+        {
+          "case": "quantity-and-delivery",
+          "expected": 3500,
+          "actual": 1750,
+          "passed": false
+        },
+        {
+          "case": "empty-basket",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "case": "zero-quantity",
+          "expected": 0,
+          "actual": 1000,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "stage": "pre-edit-review-ticket",
+      "decision": "REJECTED_STALE"
+    },
+    {
+      "stage": "fresh-scripted-reviews-need-verification",
+      "decision": "BLOCK",
+      "missing_count": 1,
+      "scope_files": [
+        "demo_shop/checkout.py",
+        "demo_shop/pricing.py",
+        "demo_shop/totals.py"
+      ]
+    },
+    {
+      "stage": "current-reviews-and-passing-checks",
+      "decision": "PASS",
+      "missing_count": 0,
+      "scope_files": [
+        "demo_shop/checkout.py",
+        "demo_shop/pricing.py",
+        "demo_shop/totals.py"
+      ],
+      "checks": [
+        {
+          "case": "quantity-and-delivery",
+          "expected": 3500,
+          "actual": 3500,
+          "passed": true
+        },
+        {
+          "case": "empty-basket",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "case": "zero-quantity",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "stage": "later-edit-invalidates-evidence",
+      "decision": "BLOCK",
+      "missing_count": 4,
+      "scope_files": [
+        "demo_shop/checkout.py",
+        "demo_shop/pricing.py",
+        "demo_shop/totals.py"
+      ]
+    },
+    {
+      "stage": "reviews-and-checks-refreshed",
+      "decision": "PASS",
+      "missing_count": 0,
+      "scope_files": [
+        "demo_shop/checkout.py",
+        "demo_shop/pricing.py",
+        "demo_shop/totals.py"
+      ]
+    },
+    {
+      "stage": "newly-exercised-negative-input-fails",
+      "decision": "BLOCK",
+      "missing_count": 1,
+      "scope_files": [
+        "demo_shop/checkout.py",
+        "demo_shop/pricing.py",
+        "demo_shop/totals.py"
+      ],
+      "checks": [
+        {
+          "case": "quantity-and-delivery",
+          "expected": 3500,
+          "actual": 3500,
+          "passed": true
+        },
+        {
+          "case": "empty-basket",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "case": "zero-quantity",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "case": "reject-negative-quantity",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "stage": "negative-input-fixed-and-reverified",
+      "decision": "PASS",
+      "missing_count": 0,
+      "scope_files": [
+        "demo_shop/checkout.py",
+        "demo_shop/pricing.py",
+        "demo_shop/totals.py"
+      ],
+      "checks": [
+        {
+          "case": "quantity-and-delivery",
+          "expected": 3500,
+          "actual": 3500,
+          "passed": true
+        },
+        {
+          "case": "empty-basket",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "case": "zero-quantity",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "case": "reject-negative-quantity",
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

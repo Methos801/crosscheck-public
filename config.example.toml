@@ -1,0 +1,38 @@
+# CrossCheck proposed public advisory configuration.
+# Save as ~/.crosscheck/config.toml, or config.toml inside CROSSCHECK_HOME.
+# This is a USER configuration. A repository configuration cannot loosen the gate
+# or configure endpoints, credentials, routing, or model profiles.
+# No endpoint is contacted through automatic discovery with the settings below.
+endpoints = []
+
+[gate]
+mode = "warn"
+block_on = "claims"
+small_change_max_lines = 40
+t1_min_files = 2
+t2_min_files = 3
+t2_min_changed_lines = 150
+require_verification = true
+max_consecutive_blocks = 3
+blocking_severities = ["blocker", "major"]
+
+[routing]
+allow_cloud_endpoints = false
+env_credentials = false
+scan_env = false
+scan_ports = false
+auto_load = "never"
+vram_headroom_gb = 1.5
+max_local_concurrent = 4
+max_parallel_per_endpoint = 2
+slot_wait_s = 45
+hybrid = "split"
+local_packets_per_slot = 2
+request_timeout_s = 420
+packet_context_share = 0.40
+packet_max_tokens = 24000
+
+# After choosing a local endpoint, remove endpoints = [] above and append the
+# appropriate endpoint table. README.md contains a complete loopback LM Studio
+# entry. Never store an API key in this file. Explicit api_key_env entries are
+# trusted user choices even when heuristic env_credentials is false.

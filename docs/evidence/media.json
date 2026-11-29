@@ -1,0 +1,51 @@
+{
+  "file": "docs/assets/CrossCheck_Architecture_Walkthrough.mp4",
+  "source_sha256": "de83956111cd65081cb9954e6924f3702bf802f008f57cdfa511845ecec1b33b",
+  "sha256": "cda64c507c4a763e7eee40ad38bd7727a19032fe571245f5640cac51f20049a2",
+  "bytes": 4842213,
+  "duration_seconds": 140.0,
+  "video_frames": 4200,
+  "width": 1920,
+  "height": 1080,
+  "video_codec": "h264",
+  "audio_codec": "aac",
+  "audio_samples": 3360000,
+  "audio_first140_sample_correlation": 0.9977349207206545,
+  "edit_method": "One web optimization directly from original: exact140second trim; H.264CRF24/medium andAAC64k; metadata stripped.",
+  "sampled_frames": [
+    {
+      "seconds": 74,
+      "mean_absolute_rgb_error_0_to_255": 0.7263310185185184,
+      "mean_prepared_rgb": [
+        20.362460455246914,
+        36.55920572916666,
+        50.99381221064815
+      ]
+    },
+    {
+      "seconds": 139.9,
+      "mean_absolute_rgb_error_0_to_255": 0.3903020511831276,
+      "mean_prepared_rgb": [
+        20.843452449845678,
+        37.41114679783951,
+        51.873838734567904
+      ]
+    }
+  ],
+  "chapter_boundaries_preserved": [
+    0,
+    12,
+    26,
+    40,
+    54,
+    68,
+    82,
+    96,
+    112,
+    128,
+    140
+  ],
+  "audio_scope": "Equal first140second duration and sample count, with measured waveform correlation; re-encoding does not preserve individual sample bytes.",
+  "provenance": "User-supplied narrated architecture walkthrough; blank end trimmed and web encoding prepared. Screen graphics explain recorded synthetic fixtures and conceptual architecture.",
+  "caption_scope": "The selectable Screen text track is an on-screen text companion, not a verified verbatim narration transcript."
+}
