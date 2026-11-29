@@ -2,11 +2,13 @@
 
 The public CrossCheck demonstrator is [Methos801/crosscheck-public](https://github.com/Methos801/crosscheck-public). Its source version is **0.2.2.dev0**, licensed under MIT. It presents the architecture, implementation, synthetic mechanism demonstrations and narrated walkthrough for technical review.
 
-The public repository begins with selected reviewed files and fresh history. The original development repository remains private. This source publication does not establish a final package release, a PyPI distribution or a hosted site.
+The public repository begins with selected reviewed files and fresh history. The original development repository remains private. The [live presentation](https://methos801.github.io/crosscheck-public/) is hosted on GitHub Pages. Public source and a hosted static presentation do not establish a final package release, a PyPI distribution or an operating AI review service.
 
 ## Get the source and view the presentation
 
-With Git and Python installed, obtain the public checkout:
+**[Open the presentation directly](https://methos801.github.io/crosscheck-public/)** for the narrated walkthrough, interactive recorded examples and embedded source reader. Viewing it requires no checkout, terminal, model account or API key. The presentation URL opens the experience; the [repository URL](https://github.com/Methos801/crosscheck-public) opens GitHub's source view.
+
+For an optional local copy, with Git and Python installed, obtain the public checkout:
 
 ```bash
 git clone https://github.com/Methos801/crosscheck-public.git
@@ -14,7 +16,7 @@ cd crosscheck-public
 python -m http.server 8765 --bind 127.0.0.1 --directory docs
 ```
 
-Visit http://127.0.0.1:8765/. The server keeps that terminal occupied while the presentation is available. Press **Ctrl+C** to stop it and regain the prompt, or leave it running and open a second terminal for other commands. Serving the page locally does not deploy it.
+Visit http://127.0.0.1:8765/. The server keeps that terminal occupied while the presentation is available. Press **Ctrl+C** to stop it and regain the prompt, or leave it running and open a second terminal for other commands. Serving the page locally does not deploy it, and stopping this server does not affect the hosted presentation.
 
 Start with the [portfolio route](portfolio-guide.md), then inspect the [preparation validation](preparation-validation.md), [evidence distinctions](evidence-and-claims.md), source reader and files selected by `docs/public-export-manifest.json`.
 
@@ -76,15 +78,19 @@ python scripts/prepare_public_export.py
 
 The refresh command updates hashes only for paths already selected. Add any new path deliberately after reviewing its content. It never sweeps untracked files into the export, and a hash refresh does not replace source or confidentiality review.
 
-Review the resulting diff, commit the intended changes through the public repository's normal development workflow, and inspect CI on the resulting commit. Check the public README, relative links, license, source tree and media after publication. Keep dated preparation evidence distinct from newly executed checks. In particular, a README change alters package metadata and does not inherit an older wheel's exact hash.
+Review the resulting diff, commit the intended changes through the public repository's normal development workflow, and inspect CI and the Pages deployment on the resulting commit. Check the public README, live page, relative links, license, source tree and media after publication. Keep dated preparation evidence distinct from newly executed checks. In particular, a README change alters package metadata and does not inherit an older wheel's exact hash.
 
-## License, support and optional hosting
+## Presentation hosting, license and support
+
+GitHub Pages serves `docs/index.html` and its supporting files from the public repository's `main` branch, `/docs` folder. The repository About website and README link to https://methos801.github.io/crosscheck-public/. Use that presentation URL in applications or portfolio links when the intended first view is the demonstration. GitHub's repository URL continues to show the repository itself.
+
+The page is static: videos, recorded mechanism outputs and selected complete source files are served to the browser. It does not start the Python review engine, connect to a model service or inspect a visitor's machine. The runnable fixtures and installation instructions remain available in the source repository. GitHub hosts the page independently of any local terminal or preview server.
 
 The [MIT License](../LICENSE) applies to this edition. Copyright (c) 2026 Jacob Davis. Preserve the copyright and permission notice and any required third-party notices when redistributing.
 
 Use [Support](../SUPPORT.md) for ordinary usage and bug reports. For sensitive findings, follow [Security](../SECURITY.md); verify private vulnerability reporting in the actual repository before describing that route as active.
 
-The repository includes a complete local presentation. Hosting that page, publishing a package, announcing the project or adding sponsorship are separate choices. Experimental host adapters and evidence limits remain visible in the public source edition.
+Publishing a package, announcing the project or adding sponsorship remain separate choices. Experimental host adapters and evidence limits remain visible in the public source edition.
 
 ## Containment and proportionate follow-up
 

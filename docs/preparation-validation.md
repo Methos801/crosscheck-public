@@ -4,19 +4,41 @@ This is the dated **November 29, 2026, America/New_York, prepublication MIT base
 
 The public edition updates publication wording and its README. The old README hash and wheel below identify the preparation version; they do not identify a wheel rebuilt from the public README. Inspect the [public CI workflow](https://github.com/Methos801/crosscheck-public/actions/workflows/ci.yml) for build, installation, smoke and regression results tied to the public commit under review. Historical results are not relabeled as a new public run.
 
-## Public-source publication checks
+## Hosted-presentation revision checks
+
+The public presentation is now available at https://methos801.github.io/crosscheck-public/. GitHub Pages serves the public `main` branch's `/docs` folder. The repository About website and README provide the direct presentation link; a visitor needs no local server or model account.
+
+For the README revision that adds this public landing page, the full existing suite was run again on November 29, 2026: **105 passed, zero failures/errors/skips, 2 existing dependency warnings, 39.95 seconds**. All 35 captured inputs stayed unchanged during the run. All 34 inputs other than the revised README match the initial public commit. This is documentation and presentation work; runtime behavior and the MIT license are unchanged.
+
+A fresh wheel embeds the revised README. All 20 runtime files match source, wheel, installation and suite inputs. MIT metadata and license bytes match. Installed advisory WARN/exit 0, enforced BLOCK/exit 2, invalid-command rejection and the offline network guard passed; the smoke attempted zero audited connection or name-resolution operations.
+
+Hosted-presentation revision wheel SHA-256:
+
+```text
+8919f300823c804461c32c9ff256b5585abb55ca90d471c4f9e912be5d087880
+```
+
+Hosted-presentation revision README SHA-256:
+
+```text
+aa8b3425e2a771a1e6e1799814d5a8fda30501fc0cc25adb749303a1287770f8
+```
+
+The `pages_revision` section in the [machine-readable record](evidence/validation.json) retains these local results and their source hashes. The [public Actions runs](https://github.com/Methos801/crosscheck-public/actions) separately show CI and Pages deployment against each published commit. Earlier source-publication and prepublication results remain below with their original hashes.
+
+## Initial public-source publication checks
 
 After updating the public README and publication wording on November 29, 2026, the existing full suite was run again: **105 passed, zero failures/errors/skips, two existing dependency warnings, 39.04 seconds**. All 35 captured inputs remained unchanged during that run. Runtime code, package configuration and LICENSE still match the reviewed MIT preparation.
 
 A fresh wheel was built and installed from the public copy. All 20 runtime files matched source, wheel and installation. The current public README was embedded in package metadata. The wheel declares `License-Expression: MIT` and `License-File: LICENSE`, and the complete license bytes match the source, build copy and installed file. Advisory WARN, enforced BLOCK, invalid-command rejection and the offline network guard all passed.
 
-Public-copy wheel SHA-256:
+Initial public-copy wheel SHA-256:
 
 ```text
 8ad587395b6889701e4b7288d8d5f4a91666aec9cc86e4ae7c39b38b7b09ace7
 ```
 
-Public README SHA-256:
+Initial public README SHA-256:
 
 ```text
 be3a15668c3cc2d91e1460ccaa1e3baaa3cff1b09423e341914498317f5e162a

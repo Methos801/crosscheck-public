@@ -2,19 +2,21 @@
 
 CrossCheck is a portfolio demonstrator of professional AI workflow engineering by Jacob Davis, developed with AI coding assistance. Its concrete workload is code review. The broader engineering problem is how a capable lead can use a mixed group of available models and host specialists while retaining responsibility for scope, integration and acceptance.
 
-The repository provides source, complete worked examples and reproducible mechanism checks. All worked examples are synthetic. The public-facing narrative distinguishes implemented behavior, observed test results, early author observations and future work.
+The [live presentation](https://methos801.github.io/crosscheck-public/) is the starting point for the walkthrough and interactive examples. No installation or model account is needed. The repository provides source, complete worked examples and reproducible mechanism checks. All worked examples are synthetic. The public-facing narrative distinguishes implemented behavior, observed test results, early author observations and future work.
 
 ## Three to five minutes
 
 ### Watch the architecture
 
-The [two-minute-twenty-second walkthrough](assets/CrossCheck_Architecture_Walkthrough.mp4) follows resource selection, proactive delegation, shared request capacity, the review hierarchy and current evidence. The [on-screen chapter guide](walkthrough-transcript.md) provides a readable companion.
+Open the [live presentation](https://methos801.github.io/crosscheck-public/) and watch its two-minute-twenty-second architecture walkthrough. It follows resource selection, proactive delegation, shared request capacity, the review hierarchy and current evidence. The [video file](assets/CrossCheck_Architecture_Walkthrough.mp4) and [on-screen chapter guide](walkthrough-transcript.md) are also available separately.
 
-For the interactive version, run this command from the repository root and open http://127.0.0.1:8765/:
+To view the same presentation from a local checkout instead, run this command from the repository root and open http://127.0.0.1:8765/:
 
 ```bash
 python -m http.server 8765 --bind 127.0.0.1 --directory docs
 ```
+
+Press **Ctrl+C** to stop the local server and regain the terminal prompt. The hosted presentation remains available independently.
 
 ### Inspect one allocation decision
 

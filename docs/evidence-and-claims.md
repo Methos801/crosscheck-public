@@ -33,7 +33,7 @@ The planted finding is scripted. Its textual correctness and the fixture's execu
 
 ### Presentation media
 
-The browser walkthrough is a local explanation. The architecture video renders actual recorded fixture outputs alongside conceptual diagrams and explicitly labels its synthetic resources and scripted review inputs. The updated version is narrated, with visible chapter text and a separate on-screen chapter guide. The selectable screen-text track is not a verified verbatim narration transcript. Neither is a native-host screen recording or a live model benchmark.
+The [browser presentation](https://methos801.github.io/crosscheck-public/) is a hosted static explanation, also available locally. Its selectors read recorded fixture results; they do not run inference or inspect a visitor's machine. The architecture video renders actual recorded fixture outputs alongside conceptual diagrams and explicitly labels its synthetic resources and scripted review inputs. The updated version is narrated, with visible chapter text and a separate on-screen chapter guide. The selectable screen-text track is not a verified verbatim narration transcript. Neither the page nor the video is a native-host screen recording or a live model benchmark.
 
 ## Candidate validation
 
@@ -57,4 +57,4 @@ Every public factual claim should be traceable to source behavior, a retained ex
 
 ## Release status
 
-This is the public source demonstrator, core **0.2.2.dev0**, derived from core **0.2.1**. Cowork **1.2.0-Cowork** is a separate adapter lineage. MIT is adopted in the root [LICENSE](../LICENSE). Copyright (c) 2026 Jacob Davis. The [publication and maintenance guide](PUBLICATION.md) explains the reviewed snapshot origin and fresh public history. Source availability does not establish a final package release, hosted deployment or a broader support claim.
+This is the public source demonstrator, core **0.2.2.dev0**, derived from core **0.2.1**. Cowork **1.2.0-Cowork** is a separate adapter lineage. MIT is adopted in the root [LICENSE](../LICENSE). Copyright (c) 2026 Jacob Davis. The [publication and maintenance guide](PUBLICATION.md) explains the reviewed snapshot origin, fresh public history and hosted static presentation. Source and presentation availability do not establish a final package release, an operating AI review service or a broader support claim.

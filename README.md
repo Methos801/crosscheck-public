@@ -2,6 +2,8 @@
 
 ## Frontier-led hybrid orchestration for coding agents
 
+**[Open the live CrossCheck presentation](https://methos801.github.io/crosscheck-public/)** — watch the narrated walkthrough, explore resource decisions and follow a finding from defective source to current verification. No installation, model account or API key is needed to view it.
+
 CrossCheck gives a capable coding agent a practical way to use a mixed team of local models and host-provided specialists. It discovers eligible resources, divides source review into bounded tasks, delegates work across available lanes, and keeps the resulting evidence tied to the source supplied for review. The frontier agent remains responsible for interpretation, integration and system judgment.
 
 Its concrete implementation is source-bound code review and verification. That implementation demonstrates a broader architectural idea: use economical, available inference for well-defined work while keeping difficult reasoning, adjudication and final acceptance with the appropriate lead. Local inference supplements the frontier workflow; host subagents provide another execution path under the host's own model and account configuration.
@@ -13,12 +15,14 @@ Created by **Jacob Davis through AI-assisted development**. The portfolio focus 
 ## Understand the project
 
 - **Start with the reviewer route:** the [portfolio guide](docs/portfolio-guide.md) gives a three-to-five-minute introduction and a deeper source-reading path.
-- **See the experience:** the [interactive showcase source](docs/index.html) presents the problem, worked example, resource decisions, architecture, evidence and repository. Run the local preview below to use it; GitHub's file view shows its source.
+- **See the experience:** the [live interactive presentation](https://methos801.github.io/crosscheck-public/) presents the problem, worked example, resource decisions, architecture, evidence and repository. Its [page source](docs/index.html) is included here.
 - **Watch the walkthrough:** the [architecture video](docs/assets/CrossCheck_Architecture_Walkthrough.mp4) follows resource selection, delegation and current evidence. Its [on-screen chapter guide](docs/walkthrough-transcript.md) is available separately.
 - **Inspect the engineering:** the [case study](docs/engineering-case-study.md), [design decisions](docs/design-decisions.md) and [capability-to-source map](docs/capabilities.json) connect claims to code.
 - **Run the mechanisms:** the [resource fixture](demos/run_resource_demo.py) and [evidence fixture](demos/run_demo.py) exercise actual core behavior with explicit synthetic inputs.
 
-### Open the local presentation
+The hosted presentation uses recorded fixture results and an embedded source reader. It explains the mechanisms without running inference or inspecting your machine. Use the presentation URL when sharing the project with a hiring reviewer; this repository URL opens the source and documentation on GitHub.
+
+### Optional: open the presentation locally
 
 For a first checkout, with Git and Python installed:
 
@@ -34,9 +38,9 @@ If you already have the checkout, run the server command from its root:
 python -m http.server 8765 --bind 127.0.0.1 --directory docs
 ```
 
-Open **http://127.0.0.1:8765/** in a browser. The presentation includes its media and selected complete source files. It needs no model account, API key or hosted deployment.
+Open **http://127.0.0.1:8765/** in a browser. This serves your checkout's copy of the presentation, including its media and selected complete source files. It needs no model account or API key.
 
-The server keeps the terminal occupied while the page is available. In PowerShell or another terminal, press **Ctrl+C** to stop it and regain the prompt. To keep the preview running while using other commands, leave that window open and use a second terminal.
+The server keeps the terminal occupied while the page is available. In PowerShell or another terminal, press **Ctrl+C** to stop it and regain the prompt. To keep the preview running while using other commands, leave that window open and use a second terminal. Stopping this local server does not affect the live GitHub Pages presentation.
 
 With Python 3.11 or newer and Git available, the two mechanism demonstrations can also run directly from the repository root:
 
@@ -231,4 +235,4 @@ Useful contributions include host qualification, public-safe regression cases, b
 
 CrossCheck is licensed under the [MIT License](LICENSE). Copyright (c) 2026 Jacob Davis. The complete license is included in this candidate and its reviewed export.
 
-This public edition starts from a reviewed snapshot with fresh history. The [publication and maintenance guide](docs/PUBLICATION.md) explains its origin, local use and controlled updates. Future imports from private development must preserve that history boundary and the reviewed file selection. The repository includes the presentation source; a hosted site or package release is a separate publication choice. Experimental host adapters remain clearly labeled, and broader support or measured performance claims require their corresponding evidence.
+This public edition starts from a reviewed snapshot with fresh history. The [publication and maintenance guide](docs/PUBLICATION.md) explains its origin, hosted presentation, local use and controlled updates. Future imports from private development must preserve that history boundary and the reviewed file selection. The [live presentation](https://methos801.github.io/crosscheck-public/) is hosted on GitHub Pages from the included source. Package publication remains a separate release decision. Experimental host adapters remain clearly labeled, and broader support or measured performance claims require their corresponding evidence.

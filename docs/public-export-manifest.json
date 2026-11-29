@@ -4,7 +4,7 @@
   "prepared_date": "2026-11-29",
   "date_timezone": "America/New_York",
   "purpose": "Reviewed file selection for a fresh public demonstrator snapshot. No Git history, private handoff or local state is included.",
-  "publication_status": "Public source demonstrator at https://github.com/Methos801/crosscheck-public; no hosted-site or package-registry release is claimed.",
+  "publication_status": "Public source demonstrator at https://github.com/Methos801/crosscheck-public with a static presentation at https://methos801.github.io/crosscheck-public/; no package-registry release is claimed.",
   "license_status": "MIT adopted; full license and copyright notice in LICENSE.",
   "selection_rule": "Only these paths plus this manifest; additions require deliberate content review.",
   "files": [
@@ -65,8 +65,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 20435,
-      "sha256": "be3a15668c3cc2d91e1460ccaa1e3baaa3cff1b09423e341914498317f5e162a"
+      "bytes": 21236,
+      "sha256": "aa8b3425e2a771a1e6e1799814d5a8fda30501fc0cc25adb749303a1287770f8"
     },
     {
       "path": "SECURITY.md",
@@ -265,8 +265,8 @@
     },
     {
       "path": "docs/PUBLICATION.md",
-      "bytes": 6799,
-      "sha256": "137f1e5c99dd89f00190d8fb2c4610d92954a12b5563da36a8f6a7451b01bb2b"
+      "bytes": 8172,
+      "sha256": "b30974acc289f75e2dc75edbc8c956f0f558daf0e3296ae522ef987dc82bc5e2"
     },
     {
       "path": "docs/architecture.md",
@@ -325,8 +325,8 @@
     },
     {
       "path": "docs/evidence-and-claims.md",
-      "bytes": 6972,
-      "sha256": "b07761c6d231d2c830f5c7505be94f4aaedef16139f21462f447908346bf3dc7"
+      "bytes": 7237,
+      "sha256": "6d1424c85645748bc266d96ececba6cc543bd02684261ac8ef5ba2a06f8fed4a"
     },
     {
       "path": "docs/evidence/gate-demo.json",
@@ -345,8 +345,8 @@
     },
     {
       "path": "docs/evidence/validation.json",
-      "bytes": 25833,
-      "sha256": "44be341344ac6d0615b3c1f2e554eda1c33db18c116b2da8c482b3915640bc38"
+      "bytes": 32453,
+      "sha256": "440a77977970ff1c1c6cf550b4bc1c55c44eed0f0257256530408ea326d54be9"
     },
     {
       "path": "docs/host-run-record.json",
@@ -360,18 +360,18 @@
     },
     {
       "path": "docs/index.html",
-      "bytes": 595937,
-      "sha256": "7dc386407d3ab719e585b9d659c26ccbdab7de5ed6b5f9c4d688467c90971e0d"
+      "bytes": 608685,
+      "sha256": "f825e0093f5689cc58cbb37c326a3e13d65a16f2553b57db17c5c003f3aaa64b"
     },
     {
       "path": "docs/portfolio-guide.md",
-      "bytes": 5576,
-      "sha256": "132a6b67fa4c2246d4411f4d9142e43579741e0dca4f2a9c402b879a25f1f050"
+      "bytes": 6043,
+      "sha256": "7f4d14650a80507d231f88f452cddb89efe2c532076a160c45dc3e1e95864f07"
     },
     {
       "path": "docs/preparation-validation.md",
-      "bytes": 13078,
-      "sha256": "d31dd6fb5f326605357501f0102468d58684ea490f877edd21d483c1fc4d46a8"
+      "bytes": 14852,
+      "sha256": "5ab78d4556cab54234157f1896ab7f43bc47e1e5929428858893660c776ae267"
     },
     {
       "path": "docs/public-preview.html",
@@ -380,8 +380,8 @@
     },
     {
       "path": "docs/release-and-promotion.md",
-      "bytes": 4314,
-      "sha256": "21119afde3665a1a4eb603d8d75de85494a0fd94824fd4c5797c7bbd663777a8"
+      "bytes": 4594,
+      "sha256": "063b8c5813f6c8f99b2d1e49cda876b9879d6a9c4085fc6c4f0aa1f48b45920b"
     },
     {
       "path": "docs/walkthrough-transcript.md",
@@ -579,5 +579,13 @@
   "license_adopted_date": "2026-11-29",
   "public_repository_url": "https://github.com/Methos801/crosscheck-public",
   "public_source_date": "2026-11-29",
-  "publication_scope": "Reviewed source, synthetic demonstrations, documentation and media; fresh public history."
+  "publication_scope": "Reviewed source, synthetic demonstrations, documentation and media; fresh public history.",
+  "presentation_url": "https://methos801.github.io/crosscheck-public/",
+  "presentation_hosting": {
+    "provider": "GitHub Pages",
+    "branch": "main",
+    "folder": "/docs",
+    "https": true,
+    "first_published_date": "2026-11-29"
+  }
 }
