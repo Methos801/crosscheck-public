@@ -320,8 +320,8 @@
     },
     {
       "path": "docs/evaluation-methodology.md",
-      "bytes": 8243,
-      "sha256": "a07d037316234bc042e4e01d09eb1af6599441b65dc438eba2e707abd1c0d2e7"
+      "bytes": 9204,
+      "sha256": "99101c79234fafdced6d62a4452dbcfbc882db0da5964e7844435189544354f6"
     },
     {
       "path": "docs/evidence-and-claims.md",
@@ -475,8 +475,8 @@
     },
     {
       "path": "src/crosscheck/dispatch.py",
-      "bytes": 10385,
-      "sha256": "3278d6020ef66544534dd141ec5542a6593f5dd089ce06761f01f64e537dd20a"
+      "bytes": 10512,
+      "sha256": "2f9c9d9294c73a34060847d547832b8b325e23f5ebb73f783b73b13b327c12d3"
     },
     {
       "path": "src/crosscheck/endpoint_state.py",
@@ -582,6 +582,11 @@
       "path": "tests/test_review_findings.py",
       "bytes": 17953,
       "sha256": "2d16df71b7c5bc2f0c834c5e6e5dcdd599f9962e0970ad523afe747805a62866"
+    },
+    {
+      "path": "tests/test_review_output_budget.py",
+      "bytes": 1901,
+      "sha256": "d17933beb46d40b989a94d55f8cf64760628f2a02ec6d83dbd4d492a31201434"
     },
     {
       "path": "tests/test_units.py",

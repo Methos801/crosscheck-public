@@ -128,13 +128,15 @@ class Route:
 
     # ------------------------------------------------------------------ chat
     def chat(self, messages: list[dict]) -> str:
-        """Chat once; if the reply stopped at the token limit before its JSON closed
-        (thinking models spend the budget reasoning), retry once with double the budget."""
+        """Retry a length-limited review once when a larger output budget is available."""
         text, finish = self._chat(messages, self.max_tokens)
-        if finish == "length" and "}" not in text.rstrip()[-3:]:
-            text2, _ = self._chat(messages, min(self.max_tokens * 2, 16384))
-            if len(text2) >= len(text):
-                text = text2
+        if finish == "length":
+            retry_tokens = min(self.max_tokens * 2, 16384)
+            if retry_tokens <= self.max_tokens:
+                raise ValueError(f"review reached its {self.max_tokens}-token output limit")
+            text, finish = self._chat(messages, retry_tokens)
+            if finish == "length":
+                raise ValueError(f"review retry reached its {retry_tokens}-token output limit")
         return text
 
     def _apply_thinking(self, messages: list[dict]) -> list[dict]:
