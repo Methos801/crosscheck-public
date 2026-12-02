@@ -60,7 +60,7 @@ DEFAULTS: dict[str, Any] = {
         # Endpoints whose host is not loopback, private LAN, or a tailnet are "cloud".
         # They are never used for automatic routing unless this is true.
         "allow_cloud_endpoints": False,
-        "scan_env": True,
+        "scan_env": False,
         # Attach API keys found by environment-name pairing to probes and reviews. Off by
         # default: pairing is a heuristic. Endpoints with api_key_env in the USER config
         # file are explicit and always get their key.
@@ -83,7 +83,7 @@ DEFAULTS: dict[str, Any] = {
         # split: local models take what their slots can clear in local_packets_per_slot
         # rounds and the rest is delegated to host subagents at once, so both work in
         # parallel. local-first: delegate only what local review cannot do (0.2.0).
-        "hybrid": "split",
+        "hybrid": "local-first",
         "local_packets_per_slot": 2,
         # Request concise review output by default. Model behavior varies; calibrate on
         # the intended corpus before changing priorities. A profile may select "auto".
@@ -194,6 +194,8 @@ def _apply_project(cfg: dict, project: dict) -> list[str]:
 def load(root: str | os.PathLike | None = None) -> dict:
     cfg = copy.deepcopy(DEFAULTS)
     cfg = _deep_merge(cfg, _read_toml(home_dir() / "config.toml"))
+    if cfg["gate"].get("mode") not in _MODE_RANK:
+        raise ValueError("Invalid user gate.mode; choose enforce, warn, or off")
     for ep in cfg.get("endpoints", []):
         ep["_user_owned"] = True
     if root is not None:

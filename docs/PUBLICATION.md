@@ -32,7 +32,7 @@ python scripts/prepare_public_export.py
 
 The demonstrations use synthetic source and recorded or synthetic resource inputs. They do not require a provider key or model service. The final command validates the reviewed selection without creating another directory.
 
-Install test dependencies and run the regression suite as described in [Contributing](../CONTRIBUTING.md). The [public CI workflow](https://github.com/Methos801/crosscheck-public/actions/workflows/ci.yml) supplies build, installed-package smoke and regression results for the actual public commits. Read the observed outcome and environment; source availability alone does not qualify every native host.
+Install test dependencies and run the regression suite as described in [Contributing](../CONTRIBUTING.md). The [local verification instructions](local-verification.md) cover the current revision. Read the observed outcome and environment; source availability alone does not qualify every native host.
 
 ## The history and selection boundary
 

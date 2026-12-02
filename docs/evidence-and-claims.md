@@ -39,7 +39,7 @@ The [browser presentation](https://methos801.github.io/crosscheck-public/) is a 
 
 The preparation record distinguishes the earlier 93-test candidate run from the dated prepublication MIT validation, which recorded 105 passing local tests including the clean-export boundary cases. See [preparation validation](preparation-validation.md) for exact results, environment and installed-package smoke outcomes. Its source and wheel hashes identify that preparation version; publication copy changes are not retroactively covered by the old README hash.
 
-Only observed checks are credited. Inspect the [public CI workflow](https://github.com/Methos801/crosscheck-public/actions/workflows/ci.yml) for results on the public commit under review. Public CI, dependency installation and native-host qualification remain distinct evidence. See [preparation validation](preparation-validation.md) and [compatibility](compatibility.md).
+Only observed checks are credited. Follow the [local verification instructions](local-verification.md). Local tests, dependency installation and native-host qualification remain distinct evidence. See [preparation validation](preparation-validation.md) and [compatibility](compatibility.md).
 
 ## Author observations
 

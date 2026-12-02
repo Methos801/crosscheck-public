@@ -16,9 +16,9 @@ The hosted presentation serves static content and recorded fixture results. It d
 | Experimental integrations | Label unqualified native hosts and Cowork procedures accurately; do not advertise verified enforcement without a corresponding host run |
 | License | Preserve the root [MIT LICENSE](../LICENSE), copyright (c) 2026 Jacob Davis, and required third-party notices |
 | Public history | Preserve the fresh public history; import reviewed file snapshots rather than private development ancestry |
-| Publication | Inspect the actual public tree, live Pages deployment, links, license and CI result for the commit being presented |
+| Publication | Inspect the actual public tree, live Pages deployment, links, license and local verification results for the commit being presented |
 
-The dated [preparation validation](preparation-validation.md) records the baseline checks and their limits. The [public CI workflow](https://github.com/Methos801/crosscheck-public/actions/workflows/ci.yml) records results for public commits. The [evidence and claims](evidence-and-claims.md) document distinguishes implementation, execution records, early observations and future direction.
+The dated [preparation validation](preparation-validation.md) records the baseline checks and their limits. The [local verification instructions](local-verification.md) cover the current revision. The [evidence and claims](evidence-and-claims.md) document distinguishes implementation, execution records, early observations and future direction.
 
 ## Follow the maintenance procedure
 
