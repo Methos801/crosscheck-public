@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+from tempfile import NamedTemporaryFile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,7 +53,13 @@ def main() -> None:
     for identity, value in (("repository-data", files), ("resource-data", resources),
                             ("lifecycle-data", lifecycle)):
         page = replace_block(page, identity, value)
-    PAGE.write_text(page, encoding="utf-8", newline="\n")
+    with NamedTemporaryFile(dir=PAGE.parent, delete=False) as output:
+        pending = Path(output.name)
+    try:
+        pending.write_text(page, encoding="utf-8", newline="\n")
+        pending.replace(PAGE)
+    finally:
+        pending.unlink(missing_ok=True)
     print(json.dumps({"embedded_complete_documents": len(files),
                       "resource_scenarios": len(resources.get("scenarios", [])),
                       "lifecycle_events": len(lifecycle.get("events", [])),

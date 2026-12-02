@@ -194,6 +194,8 @@ def _apply_project(cfg: dict, project: dict) -> list[str]:
 def load(root: str | os.PathLike | None = None) -> dict:
     cfg = copy.deepcopy(DEFAULTS)
     cfg = _deep_merge(cfg, _read_toml(home_dir() / "config.toml"))
+    if cfg["gate"].get("mode") not in _MODE_RANK:
+        raise ValueError("Invalid user gate.mode; choose enforce, warn, or off")
     for ep in cfg.get("endpoints", []):
         ep["_user_owned"] = True
     if root is not None:

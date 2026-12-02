@@ -355,8 +355,8 @@
     },
     {
       "path": "docs/index.html",
-      "bytes": 606389,
-      "sha256": "8000186f4cc9fdff7ee87211e37519ff245b0c8ce5f21eaa45bde53301185d43"
+      "bytes": 606780,
+      "sha256": "1344feb55acd8e209dffd486741f2d2c9bb04af03840d39e64a41556e4fcb14c"
     },
     {
       "path": "docs/local-verification.md",
@@ -395,8 +395,8 @@
     },
     {
       "path": "scripts/build_showcase.py",
-      "bytes": 3447,
-      "sha256": "e42b5a5abaac186cab4001a3e70c9b7f927beea2c87635160209efab7e830a51"
+      "bytes": 3692,
+      "sha256": "704b40b8bc9fb34928db654bc20d7130bc158d53fea601b325a8cdbd21183d2a"
     },
     {
       "path": "scripts/prepare_public_export.py",
@@ -455,8 +455,8 @@
     },
     {
       "path": "src/crosscheck/config.py",
-      "bytes": 9827,
-      "sha256": "4cb3f93203a1d13d7a7d4482d3d2487bba08579fdfb60793a9b1458162a33287"
+      "bytes": 9958,
+      "sha256": "4a6bcb41cba92ef100e0d7c48c77a13ea068786628d2745da21bd609daddfdf7"
     },
     {
       "path": "src/crosscheck/discovery.py",
