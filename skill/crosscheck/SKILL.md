@@ -45,17 +45,7 @@ Do not skip T0 because the code "looks fine" or because a quick run passed.
 2. **Build in units.** When a file is finished, call `crosscheck_review_start(tier="t0")`
    and keep working on code that does not depend on that file while it runs. Poll with
    `crosscheck_review_status`.
-3. **Fan out to subagents at the same time as local review.** Local models take only what
-   their capacity can clear quickly (Crosscheck caps local requests machine-wide, across
-   every session); the rest comes back as `delegated` right away, while local review is
-   still running. `crosscheck_review_status` answers early whenever it lists packets in
-   `new_delegated`: start a subagent for each of those at once (each carries a
-   `suggested_agent`), then poll again. For each one, call `crosscheck_packet_prompt`: it
-   returns a `prompt` and a `ticket`. Give the prompt verbatim to your cheapest subagent
-   (one file per subagent, several in parallel), and record the JSON it returns with
-   `crosscheck_record_review`, supplying that exact ticket. Do not wait for local review to finish before
-   starting them, and do not call `crosscheck_review_start` again for the same files
-   while a job runs: it returns the running job.
+3. **Review locally.** Run Crosscheck and tests locally. Keep a delegated packet pending for local retry. Ask before sending source to any hosted reviewer. Obtain separate approval for the provider, model, cost ceiling and credential before accessing a metered API. Never add or dispatch GitHub Actions for Crosscheck.
    Do not edit a file while its review is out: the ticket pins the exact code, and a
    changed file makes the review stale. Deleted files are reviewed too: their packet
    shows the removed code and what still references it. Use bounded review packets so each reviewer has a clear scope. Sizing and per-surface subagent names are in

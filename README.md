@@ -75,7 +75,7 @@ The useful outcome is a completed task with appropriate review, current verifica
 
 Loaded eligible models receive preference. Unapproved cloud endpoints and unsuitable model roles are excluded. Automatic loading is a separate policy, and the prepared public candidate leaves it disabled. Optional loading checks use known model size, free VRAM, reserved headroom and configured contention; they do not imply perfect remote telemetry.
 
-The hybrid split is proactive. Smaller whole-file groups stay within local review lanes, while overflow is returned immediately for host subagents. Local inference and host review can therefore progress together. A file's chunks remain on the same side of the division, making its review ownership understandable. The split is a documented heuristic rather than an assertion that source size perfectly predicts reasoning difficulty.
+By default reviews stay local. With explicit approval, the optional hybrid split is proactive. Smaller whole-file groups stay within local review lanes, while overflow is returned immediately for host subagents. Local inference and host review can therefore progress together. A file's chunks remain on the same side of the division, making its review ownership understandable. The split is a documented heuristic rather than an assertion that source size perfectly predicts reasoning difficulty.
 
 OS-backed leases coordinate participating CrossCheck requests across sessions on one machine. A busy or unusable local path can become a specific host delegation rather than an invisible unfinished review. See [resource fixture results](docs/evidence/resource-demo.json) and [design tradeoffs](docs/design-decisions.md).
 
@@ -124,7 +124,7 @@ The [architecture document](docs/architecture.md) and [design decision record](d
 
 Two demonstrations answer different questions. The resource fixture calls actual routing, partition and delegation functions with synthetic resource snapshots and real local slot leases. The checkout fixture executes behavioral checks and uses scripted reviews to exercise the actual evidence engine. The video explains both; it is not a live model or native-host recording.
 
-The prepublication MIT candidate recorded **105 passing local tests** and an installed-wheel smoke on Linux, Python 3.12.14 and MCP 1.29.0. That dated baseline includes the twelve public-export boundary cases added after the earlier 93-test preparation. Its wheel and source hashes identify the prepublication files. Public-edition documentation changes do not retroactively change that evidence. See [preparation validation](docs/preparation-validation.md), then inspect the [public CI workflow](https://github.com/Methos801/crosscheck-public/actions/workflows/ci.yml) for results tied to the public commit you are reviewing.
+The prepublication MIT candidate recorded **105 passing local tests** and an installed-wheel smoke on Linux, Python 3.12.14 and MCP 1.29.0. That dated baseline includes the twelve public-export boundary cases added after the earlier 93-test preparation. Its wheel and source hashes identify the prepublication files. Public-edition documentation changes do not retroactively change that evidence. See [preparation validation](docs/preparation-validation.md), follow the [local verification instructions](docs/local-verification.md).
 
 The author reported fewer initial coding errors, lower premium-agent allowance consumption and broadly comparable elapsed throughput during early development use. Those observations motivate a [paired evaluation](docs/evaluation-methodology.md); they do not establish a measured savings rate or general quality advantage. See [evidence and claims](docs/evidence-and-claims.md) for the complete distinction between implementation, execution records, observations and plans.
 
@@ -186,7 +186,7 @@ env_credentials = false
 scan_env = false
 scan_ports = false
 auto_load = "never"
-hybrid = "split"
+hybrid = "local-first"
 max_local_concurrent = 4
 max_parallel_per_endpoint = 2
 ```

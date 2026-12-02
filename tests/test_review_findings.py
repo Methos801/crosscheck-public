@@ -208,6 +208,9 @@ def test_07_no_credentialed_or_cloud_probe_without_user_opt_in(monkeypatch):
     assert not any("example.com" in u for u, _ in sent)       # cloud never probed
     assert all(k is None for _, k in sent)                      # env keys not sent by default
     sent.clear()
+    assert cfg["routing"]["scan_env"] is False
+    assert cfg["routing"]["hybrid"] == "local-first"
+    cfg["routing"]["scan_env"] = True
     cfg["routing"]["env_credentials"] = True                    # user opt-in
     discovery.scan(cfg, env=env, host=HOST_NO_GPU)
     assert any(k == "sk-dummydummydummy1111" for _, k in sent)

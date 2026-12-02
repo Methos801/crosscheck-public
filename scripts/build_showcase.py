@@ -20,7 +20,7 @@ SOURCES = (
     "docs/preparation-validation.md", "docs/walkthrough-transcript.md",
     "docs/capabilities.json", "docs/evidence/resource-demo.json", "docs/evidence/gate-demo.json",
     "docs/evidence/media.json", "docs/evidence/validation.json", "docs/host-run-record.json",
-    "docs/PUBLICATION.md", "docs/release-and-promotion.md", ".github/workflows/ci.yml",
+    "docs/PUBLICATION.md", "docs/release-and-promotion.md", "docs/local-verification.md",
     ".github/ISSUE_TEMPLATE/bug_report.yml", "demos/README.md", "demos/run_demo.py",
     "demos/run_resource_demo.py", "src/crosscheck/discovery.py", "src/crosscheck/engine.py",
     "src/crosscheck/hostinfo.py", "src/crosscheck/profiles.py", "src/crosscheck/planner.py",

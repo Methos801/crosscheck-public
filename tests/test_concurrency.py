@@ -157,7 +157,7 @@ def test_two_jobs_never_exceed_the_machine_cap(repo, cfg_for, mock_server):
 
 def test_overflow_is_delegated_up_front_and_status_returns_early(repo, cfg_for, mock_server):
     cfg = _cfg(cfg_for, repo, mock_server, max_local_concurrent=1,
-               max_parallel_per_endpoint=1, local_packets_per_slot=2)
+               max_parallel_per_endpoint=1, local_packets_per_slot=2, hybrid="split")
     engine.start_session(repo, cfg, "s1")
     for i in range(6):
         write(repo, f"f{i}.py", "".join(f"x{i}_{k} = {k}\n" for k in range((i + 1) * 5)))

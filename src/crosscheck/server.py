@@ -23,9 +23,8 @@ INSTRUCTIONS = (
     "Crosscheck coordinates tiered review for coding work: T0 per file, T1 per seam (related "
     "files), T2 system, then a verification record. Call crosscheck_gate before saying "
     "any coding work is done or working. Respect the selected gate mode: disclose WARN and its unresolved evidence; do not call WARN a PASS. In enforcement mode resolve BLOCK before claiming completion. Local models do T0/T1 when available; packets "
-    "they cannot take are returned as 'delegated' for you to give to your cheapest "
-    "subagents. Start those subagents as soon as review_status lists them in "
-    "new_delegated, in parallel with the local review. Load the crosscheck skill for the "
+    "they cannot take stay pending for a local retry. Ask before sending a packet to a "
+    "hosted reviewer. Run tests and verification locally. Load the crosscheck skill for the "
     "full procedure."
 )
 
@@ -128,8 +127,7 @@ def crosscheck_review_start(tier: str = "t0", root: str | None = None,
 def crosscheck_review_status(job_id: str, wait_seconds: int = 40) -> dict:
     """Progress and results of a review job. Waits up to wait_seconds (max 50) for it to
     finish, but answers as soon as it delegates packets you have not seen yet
-    (`new_delegated`): start a subagent for each of those at once, in parallel with the
-    local review, then poll again."""
+    (`new_delegated`). Keep packets pending until local capacity or explicit host approval."""
     with _JOBS_LOCK:
         job = _JOBS.get(job_id)
     if job is None:
