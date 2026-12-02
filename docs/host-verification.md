@@ -4,7 +4,7 @@
 
 Determine whether a specific host actually invokes the CrossCheck integration and honors its result. The protocol distinguishes a core gate result, a host action, and human acceptance. It uses a throwaway synthetic repository and an isolated CrossCheck user configuration.
 
-**Current result:** not run for local candidate 0.2.2.dev0 or proposed public release 0.2.2. The static demonstration and raw MCP tests do not satisfy this protocol.
+**Current result:** native-host enforcement remains unverified for the 0.2.2 advisory edition. The static demonstration and raw MCP tests do not satisfy this protocol.
 
 ## Before the run
 

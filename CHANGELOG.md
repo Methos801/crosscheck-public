@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2 — Public advisory edition
+
+- Review an unpushed working tree using the installed program and an approved local model. The public gate remains advisory and automatic model loading is off by default.
+- Keep repository publication checks on the maintainer’s machine. The release preflight checks the outgoing revision and the destination repository’s Actions setting.
+- Preserve a complete local reply when a review retries after reaching its output allowance.
+- Native editor enforcement remains unqualified. Cowork continues on its separate 1.2.0-Cowork release line.
+
 ## Public source demonstrator — November 29, 2026
 
 The public source demonstrator at [Methos801/crosscheck-public](https://github.com/Methos801/crosscheck-public) starts from a reviewed snapshot with fresh history. It was prepared from Python core **0.2.1** and the separate **1.2.0-Cowork** adapter. The source version remains **0.2.2.dev0**. A final **0.2.2** package release, PyPI publication and hosted deployment have not been established by this source-publication entry.

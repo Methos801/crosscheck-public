@@ -1,6 +1,6 @@
 # Compatibility and evidence
 
-This matrix describes the source core **0.2.1**, local candidate **0.2.2.dev0**, and Cowork adapter **1.2.0-Cowork**. The first public core release is proposed as **0.2.2**. Component version numbers are independent and must not be silently equated.
+This matrix describes the source core **0.2.1**, public advisory core **0.2.2**, and Cowork adapter **1.2.0-Cowork**. Component version numbers are independent and must not be silently equated.
 
 ## Evidence labels
 

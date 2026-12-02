@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "candidate_version": "0.2.2.dev0",
+  "candidate_version": "0.2.2",
   "prepared_date": "2026-11-29",
   "date_timezone": "America/New_York",
   "purpose": "Reviewed file selection for a fresh public demonstrator snapshot. No Git history, private handoff or local state is included.",
@@ -50,8 +50,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 3266,
-      "sha256": "c1b3d258e5b6099281184269055ce0026a7bff540ee064ad426684da3cebf005"
+      "bytes": 3849,
+      "sha256": "5d28cb4e2833c69915999e685ca1bdf4ef786781f390fad5aa7dc45de605aed2"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -65,13 +65,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 21212,
-      "sha256": "861f27f5ea6fcde9e763fa5a74bdae7851b1faccbba5286939ad19fe68e9f40e"
+      "bytes": 21216,
+      "sha256": "b4267baada5c68b378f1478799f93380c3bc6b03cffc211c5f2a70f5fd0b0770"
     },
     {
       "path": "SECURITY.md",
-      "bytes": 3515,
-      "sha256": "aae925cb8cb1fbeff80f6a17877eb89407ff9d07c615bb5fdea8c505be20c318"
+      "bytes": 3510,
+      "sha256": "70a338eac2cc40b82d713a3137583dadcc6d5365f01b21203f7b879dd11aa312"
     },
     {
       "path": "SUPPORT.md",
@@ -250,13 +250,13 @@
     },
     {
       "path": "demos/run_demo.py",
-      "bytes": 10835,
-      "sha256": "3ef0294edafab6c579d9f40b9ad6d19dc7152bdeb0d468ece676f7fa1282a7fc"
+      "bytes": 10849,
+      "sha256": "7fa1c734fe9da2454401a5b3201db120c2ee44d23912748f5e3000dfff4cf43c"
     },
     {
       "path": "demos/run_resource_demo.py",
-      "bytes": 24708,
-      "sha256": "34567611d54bca107beea3113726d3ffd419dca309172d5d7e7576672fe048e7"
+      "bytes": 24930,
+      "sha256": "32378bf22f612a1cc34c0148f4d8382b5228001ff65a7838fe7245ed73bc820e"
     },
     {
       "path": "docs/.nojekyll",
@@ -265,8 +265,8 @@
     },
     {
       "path": "docs/PUBLICATION.md",
-      "bytes": 8069,
-      "sha256": "3fcd26e7bb5d8b02d47150aa2d86841bc2aaea37409792d4219daabc21b6c596"
+      "bytes": 8064,
+      "sha256": "34ac05a4ec4a25e8fdea535d4ea90e504be9642be94f2aec154790551a92cf0f"
     },
     {
       "path": "docs/architecture.md",
@@ -300,13 +300,13 @@
     },
     {
       "path": "docs/capabilities.json",
-      "bytes": 15960,
-      "sha256": "8c268a72eed029a19c78373b91902191ac0dc9acb593afe7490200d13dc12add"
+      "bytes": 15955,
+      "sha256": "701694e8546c4e9a3167dd4caef8998c107a9ca7b301649928802a3566ec55e3"
     },
     {
       "path": "docs/compatibility.md",
-      "bytes": 6505,
-      "sha256": "14aaa97ecc06eb232006abc7ee8cf5e00050cb4011b80ecf934963a75571eae1"
+      "bytes": 6449,
+      "sha256": "69e78159662e4924b2220a103666020526dce186de459e2c5533e71bf6ab31d8"
     },
     {
       "path": "docs/design-decisions.md",
@@ -325,13 +325,13 @@
     },
     {
       "path": "docs/evidence-and-claims.md",
-      "bytes": 7155,
-      "sha256": "569f129ed8383f60761de14c3a161f896eb6037552aa3eb2727da43018313608"
+      "bytes": 7150,
+      "sha256": "f30db4fdf39980033f45160d9e8901a36025f10158fcc4832915d6a0b6f57e45"
     },
     {
       "path": "docs/evidence/gate-demo.json",
-      "bytes": 4512,
-      "sha256": "c80eaae2aa95c45ed4a2c281a94cd5537eee420e1f3989ae05588361314712c8"
+      "bytes": 4507,
+      "sha256": "d1bc2cc08e4201a98fa61d1aa29c692cd9b2b97216c17a8c5e84c145507d11dc"
     },
     {
       "path": "docs/evidence/media.json",
@@ -340,8 +340,8 @@
     },
     {
       "path": "docs/evidence/resource-demo.json",
-      "bytes": 26242,
-      "sha256": "918f65631a6a8e46b2eec957e5a40bc0099ad88434a52078f10a1a8c2ea07836"
+      "bytes": 26090,
+      "sha256": "d88457eab088cf397e4d183c7f70288a69fcb6b936b58425e1ab9e57a4134ffb"
     },
     {
       "path": "docs/evidence/validation.json",
@@ -350,18 +350,18 @@
     },
     {
       "path": "docs/host-run-record.json",
-      "bytes": 1466,
-      "sha256": "cebdfb8429d2ad96631b10ef00c7f92900e0895ea6a9298865c9581e1aa93de5"
+      "bytes": 1461,
+      "sha256": "5c25f03cb21392e57205bf9c7a93bff3265cacc4a94c8bdef9f36b812c9ee787"
     },
     {
       "path": "docs/host-verification.md",
-      "bytes": 6113,
-      "sha256": "44641cd65981bfc96f5551cff69afe60237550669a3180f23de2bbc4c923ba03"
+      "bytes": 6115,
+      "sha256": "cf6ac8f277a36b9c736db45e64095cc45c840f7773ef967cab386859cc6a5c81"
     },
     {
       "path": "docs/index.html",
-      "bytes": 606780,
-      "sha256": "1344feb55acd8e209dffd486741f2d2c9bb04af03840d39e64a41556e4fcb14c"
+      "bytes": 610497,
+      "sha256": "aa9d2665035915c16b60455998cac8cd9686908af8b0140f293a608ca20b5287"
     },
     {
       "path": "docs/local-verification.md",
@@ -385,8 +385,8 @@
     },
     {
       "path": "docs/release-and-promotion.md",
-      "bytes": 4566,
-      "sha256": "00f7945dc7ff6d171cb71d01457f71c694f944ee5479bd102700939e8c9a8bbf"
+      "bytes": 4526,
+      "sha256": "d62533f401106c872544b29412473eaba8095766c54618494b80e9cac46d21ed"
     },
     {
       "path": "docs/walkthrough-transcript.md",
@@ -395,8 +395,8 @@
     },
     {
       "path": "pyproject.toml",
-      "bytes": 564,
-      "sha256": "de144e7e490aa3408f401512a553696f8baee33f7a6f30155fb6b48fd93dd9b2"
+      "bytes": 559,
+      "sha256": "7ed67301cac3160bac9a99b36dd8dffb10f74d44933b4d4e0bed6535a3f6773f"
     },
     {
       "path": "scripts/build_showcase.py",
@@ -445,8 +445,8 @@
     },
     {
       "path": "src/crosscheck/__init__.py",
-      "bytes": 406,
-      "sha256": "bdce73ebf0e7a7b575363df376d4b8a1f691dab5f78e55cf43930fc7b2436436"
+      "bytes": 401,
+      "sha256": "6f679efe054b56098737aa2ca521b94a1ef126cd7b9535674e6613caff34eae2"
     },
     {
       "path": "src/crosscheck/__main__.py",

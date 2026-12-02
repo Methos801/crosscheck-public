@@ -1,6 +1,6 @@
 # Public source and maintenance
 
-The public CrossCheck demonstrator is [Methos801/crosscheck-public](https://github.com/Methos801/crosscheck-public). Its source version is **0.2.2.dev0**, licensed under MIT. It presents the architecture, implementation, synthetic mechanism demonstrations and narrated walkthrough for technical review.
+The public CrossCheck demonstrator is [Methos801/crosscheck-public](https://github.com/Methos801/crosscheck-public). Its source version is **0.2.2**, licensed under MIT. It presents the architecture, implementation, synthetic mechanism demonstrations and narrated walkthrough for technical review.
 
 The public repository begins with selected reviewed files and fresh history. The original development repository remains private. The [live presentation](https://methos801.github.io/crosscheck-public/) is hosted on GitHub Pages. Public source and a hosted static presentation do not establish a final package release, a PyPI distribution or an operating AI review service.
 

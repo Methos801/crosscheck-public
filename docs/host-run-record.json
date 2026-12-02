@@ -2,7 +2,7 @@
   "schema_version": 1,
   "record_type": "native_host_qualification",
   "status": "not-run",
-  "candidate_core_version": "0.2.2.dev0",
+  "candidate_core_version": "0.2.2",
   "candidate_sha256": null,
   "adapter_version": null,
   "host": null,
