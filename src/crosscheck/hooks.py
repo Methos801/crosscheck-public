@@ -102,6 +102,40 @@ def claims_completion(text: str | None) -> bool | None:
 
 
 def handle(event: str, stdin_text: str, cwd: str | None = None) -> tuple[int, str]:
+    from . import runs
+    data = _payload(stdin_text)
+    session = data.get("session_id") or data.get("sessionId")
+    turn = data.get("turn_id") or data.get("turnId")
+    if event == "post-compact" and session:
+        owned = [r["id"] for r in runs.list_runs() if r["session"] == session]
+        if not owned:
+            return 0, ""
+        return 0, json.dumps({"systemMessage": "Crosscheck recovery: " + ", ".join(owned[:5])
+            + ". Use crosscheck_review_runs and crosscheck_worklist with the original session. "
+              "Check pending repairs before taking another packet."})
+    if event == "turn-start" and session and turn:
+        root = planner.repo_root(data.get("cwd") or cwd or os.getcwd())
+        if cfgmod.load(root)["gate"].get("mode") == "off":
+            return 0, ""
+        runs.opened_turn(session, turn)
+        return 0, json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
+            "additionalContext": f"Use Crosscheck review_open with session_id={session}, turn_id={turn}. "
+                                 "After compaction inspect review_runs to recover outstanding work."}})
+    if event == "interrupt":
+        runs.close_turn(session, turn)
+        return 0, ""
+    try:
+        code, output = _gate_event(event, stdin_text, cwd)
+    except Exception:
+        if event == "stop":
+            runs.close_turn(session, turn)
+        raise
+    if event == "stop" and _payload(output).get("decision") != "block":
+        runs.close_turn(session, turn)
+    return code, output
+
+
+def _gate_event(event: str, stdin_text: str, cwd: str | None = None) -> tuple[int, str]:
     data = _payload(stdin_text)
     cwd = data.get("cwd") or cwd or os.getcwd()
     sid = data.get("session_id") or data.get("sessionId")

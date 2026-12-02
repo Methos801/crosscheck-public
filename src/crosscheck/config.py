@@ -57,13 +57,10 @@ DEFAULTS: dict[str, Any] = {
         ],
     },
     "routing": {
-        # Endpoints whose host is not loopback, private LAN, or a tailnet are "cloud".
-        # They are never used for automatic routing unless this is true.
+        # Older settings remain readable for existing configuration consumers.
+        # Environment access now requires named, destination-bound permission.
         "allow_cloud_endpoints": False,
         "scan_env": False,
-        # Attach API keys found by environment-name pairing to probes and reviews. Off by
-        # default: pairing is a heuristic. Endpoints with api_key_env in the USER config
-        # file are explicit and always get their key.
         "env_credentials": False,
         "scan_ports": True,
         "probe_ports": {
@@ -96,8 +93,7 @@ DEFAULTS: dict[str, Any] = {
         # A model is reported but not auto-routed when its profile has no roles.
         # Remote generic endpoints (e.g. oMLX over Tailscale) cannot report load state;
         # they are routable only when the endpoint entry sets assume_available = true.
-        # Thinking models spend output tokens reasoning before the JSON; 2048 truncated
-        # Ornith 35B on oMLX in live testing. A cut-off reply is retried once at 2x.
+        # Reasoning shares the output allowance with the review. Retry a cut-off reply once at 2x.
         "max_output_tokens": 6144,
         # Share of the effective context a single packet may use for source text.
         "packet_context_share": 0.40,

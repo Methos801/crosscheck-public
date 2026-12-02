@@ -5,6 +5,7 @@ sessions, each with its own MCP server, plus overlapping jobs), and host subagen
 rarely used because packets were delegated only after local review failed.
 """
 import os
+import queue
 import subprocess
 import sys
 import threading
@@ -31,8 +32,13 @@ def _holder(url, per, total):
     env = {**os.environ, "PYTHONPATH": str(SRC)}
     p = subprocess.Popen([sys.executable, "-c", HOLDER, url, str(per), str(total)],
                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env)
-    line = p.stdout.readline().strip()
-    return p, line
+    replies = queue.Queue()
+    threading.Thread(target=lambda: replies.put(p.stdout.readline().strip()), daemon=True).start()
+    try:
+        return p, replies.get(timeout=15)
+    except queue.Empty:
+        _stop(p)
+        pytest.fail("slot holder did not report startup within 15 seconds")
 
 
 def _stop(p):
@@ -217,29 +223,26 @@ def test_mcp_review_start_joins_a_running_identical_job(repo, cfg_for, mock_serv
     import anyio
     from crosscheck import server
 
-    gate = threading.Event()
-    calls = []
-
-    def slow_run(root, cfg, tier, *, session_id=None, only=None, job=None, **kw):
-        calls.append(tier)
-        gate.wait(10)
-        job.finish_job()
-        return job
-
-    monkeypatch.setattr(server.engine, "run", slow_run)
-    monkeypatch.setattr(server.engine, "load_cfg", lambda r: cfg_for(repo))
-    try:
-        a = anyio.run(server.crosscheck_review_start, "t0", str(repo))
-        b = anyio.run(server.crosscheck_review_start, "t0", str(repo))
-        c = anyio.run(server.crosscheck_review_start, "t1", str(repo))
-        assert b == {"job_id": a["job_id"], "tier": "t0", "already_running": True}
-        assert c["job_id"] != a["job_id"]
-        deadline = time.monotonic() + 5
-        while len(calls) < 2 and time.monotonic() < deadline:
-            time.sleep(0.05)
-        assert sorted(calls) == ["t0", "t1"]
-    finally:
-        gate.set()
+    from crosscheck import runs
+    owner = runs.create(repo, "foreground", "turn")
+    launched = []
+    from types import SimpleNamespace
+    monkeypatch.setattr(server.owned_worker, "subprocess",
+                        SimpleNamespace(Popen=lambda *a, **kw: launched.append(a), DEVNULL=-3))
+    async def start():
+        return await server.crosscheck_review_start("t0", str(repo), session_id="foreground",
+                run_id=owner["run_id"], owner_token=owner["owner_token"])
+    a = anyio.run(start)
+    b = anyio.run(start)
+    assert b["job_id"] == a["job_id"] and b["already_running"]
+    assert len(launched) == 1
+    assert "error" in anyio.run(server.crosscheck_review_start, "t0", str(repo))
+    runs.publish(a["job_id"], {"delegated": [{"file": "example.py"}]}, "finished")
+    def poll(*args):
+        return anyio.run(server.crosscheck_review_status, a["job_id"], 0, *args)
+    assert len(poll()["new_delegated"]) == 1
+    assert not poll()["new_delegated"]
+    assert len(poll(0)["new_delegated"]) == 1
 
 
 def test_two_sessions_do_not_load_the_same_model_twice(mock_server):
@@ -341,3 +344,29 @@ def test_a_recording_failure_is_reported_not_fatal(repo, cfg_for, mock_server, m
     assert [d["file"] for d in s["delegated"]] == ["r0.py"]
     assert any("could not record" in e for e in s["errors"])
     assert s["packets_finished"] == s["packets_total"] == 1
+
+
+def test_offline_fallback_billing_question_and_explicit_host_route(repo, cfg_for, monkeypatch):
+    import anyio
+    from crosscheck import discovery, engine, runs, server
+    cfg = cfg_for(repo)
+    engine.start_session(repo, cfg, "separate")
+    (repo / "short.py").write_text("value = 1")
+    for mode in ("auto", "host"):
+        def offline(*args, **kwargs):
+            assert mode == "auto"
+            return {"host": {}, "endpoints": []}
+        monkeypatch.setattr(discovery, "scan", offline)
+        result = engine.run(repo, cfg, "t0", session_id="separate", inference=mode).summary()
+        assert [p["suggested_agent"] for p in result["new_delegated"]] == ["crosscheck_unit_luna"]
+        assert result["billing"]["api_authorized"] is False
+    owner = runs.create(repo, "separate", "turn")
+    job, _ = runs.reserve(owner["run_id"], repo, "separate", owner["owner_token"], "t0", [])
+    runs.publish(job, result, "finished")
+    args = (job, ["short.py"], "example provider", "Luna", "high", 0.05, 1, ["EXAMPLE_API_KEY"])
+    proposal = anyio.run(server.crosscheck_paid_review_proposal, *args)
+    assert proposal["action"] == "ask_user" and not proposal["api_authorized"]
+    assert "US$0.05" in proposal["question"] and "short.py" in proposal["question"]
+    runs.close_turn("separate", "turn")
+    with pytest.raises(ValueError, match="ended"):
+        anyio.run(server.crosscheck_paid_review_proposal, *args)

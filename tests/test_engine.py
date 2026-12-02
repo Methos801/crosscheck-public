@@ -102,6 +102,10 @@ def test_full_flow_to_pass_and_back(repo, cfg_for, mock_server):
     assert rec["findings"] == 1 and rec["rehearsals"]
     fid = engine.status(repo, cfg, "s1")["open_findings"][0]["id"]
     engine.resolve(repo, cfg, fid, "fixed", "used os.replace")
+    # A later clean review cannot erase an earlier unresolved finding on the same bytes.
+    another = engine.t2_brief(repo, cfg, "s1")
+    engine.record_review(repo, cfg, "t2", {"verdict": "clean", "findings": [],
+                         "rehearsals": ["retry the same save"]}, "second reviewer", ticket=another["ticket"])
     # Claimed fixed but file unchanged -> still blocks.
     assert any("not changed since T2" in p for p in engine.gate(repo, cfg, "s1")["problems"])
     write(repo, "app/store.py", "import json, os\n\ndef save(p, d):\n"
@@ -123,6 +127,34 @@ def test_full_flow_to_pass_and_back(repo, cfg_for, mock_server):
     assert g["decision"] == "BLOCK"
     assert any("app/main.py" in p for p in g["problems"])
     assert any("verification" in p for p in g["problems"])
+
+
+def test_parallel_clean_review_does_not_clear_open_finding(repo, cfg_for):
+    cfg = cfg_for(repo)
+    engine.start_session(repo, cfg, "s1")
+    write(repo, "one.py", "value = 1 / 0\n")
+    issue = {"severity": "major", "hazard": "error-paths", "file": "one.py", "line": 1,
+             "evidence": "value = 1 / 0", "problem": "Division by zero during import",
+             "fix": "Use a nonzero denominator"}
+    for findings in ([issue], []):
+        ticket = engine.packet_prompt(repo, cfg, "t0", "one.py")["ticket"]
+        engine.record_review(repo, cfg, "t0", {"verdict": "issues" if findings else "clean",
+                             "findings": findings}, "reviewer", ticket=ticket)
+    assert engine.status(repo, cfg, "s1")["t0"]["one.py"] == "open-findings"
+
+
+def test_deletion_ticket_tracks_the_caller_revision(repo, cfg_for):
+    write(repo, "helpers.py", "def helper(): return 1\n")
+    write(repo, "caf\u00e9.py", "from helpers import helper\n")
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "with a caller")
+    cfg = cfg_for(repo)
+    engine.start_session(repo, cfg, "deletion")
+    (repo / "helpers.py").unlink()
+    ticket = engine.packet_prompt(repo, cfg, "t0", "helpers.py")["ticket"]
+    write(repo, "caf\u00e9.py", "from helpers import helper\nresult = helper()\n")
+    with pytest.raises(ValueError, match="stale ticket"):
+        engine.record_review(repo, cfg, "t0", {"verdict": "clean", "findings": []}, "fixture", ticket=ticket)
 
 
 def test_hallucinated_evidence_does_not_block(repo, cfg_for):
@@ -271,7 +303,7 @@ def test_mcp_server_lists_tools(repo):
                 proc.kill()
                 raise AssertionError(f"MCP server did not answer within {deadline}s")
             if not line:
-                raise RuntimeError(proc.stderr.read())
+                raise RuntimeError("MCP server closed stdout before returning a response")
             msg = json.loads(line)
             if "id" in msg:
                 return msg
@@ -397,11 +429,14 @@ def test_head_can_dismiss_with_reason_and_it_is_reported(repo, cfg_for):
     assert st["dismissals"][0]["note"].startswith("get() is a local stub")
 
 
-def test_large_component_split_evenly(repo):
+def test_large_component_covers_every_dependency_edge(repo):
     for i in range(7):
         write(repo, f"p/m{i}.py", "".join(f"from p.m{j} import x\n" for j in range(7) if j != i) + "x = 1\n")
     cl = planner.clusters(repo, [f"p/m{i}.py" for i in range(7)], max_size=6)
-    assert sorted(len(c) for c in cl) == [3, 4] and sum(len(c) for c in cl) == 7
+    from itertools import combinations
+    expected = set(combinations([f"p/m{i}.py" for i in range(7)], 2))
+    assert all(2 <= len(group) <= 6 for group in cl)
+    assert {edge for group in cl for edge in combinations(sorted(group), 2)} == expected
 
 
 def test_unreadable_session_base_fails_closed(repo, cfg_for):
@@ -414,7 +449,7 @@ def test_unreadable_session_base_fails_closed(repo, cfg_for):
     assert g["decision"] == "BLOCK" and any("session base" in p for p in g["problems"])
 
 
-def test_mcp_long_status_wait_does_not_block_other_requests(repo, mock_server, tmp_path):
+def test_mcp_long_status_wait_does_not_block_other_requests(repo, mock_server, tmp_path, monkeypatch):
     """A status long-poll must not freeze the server (MCP SDK 1.x runs sync tools on the
     event loop). tools/list sent after a 20 s status wait must be answered first."""
     import queue
@@ -422,6 +457,7 @@ def test_mcp_long_status_wait_does_not_block_other_requests(repo, mock_server, t
     import time as _t
     home = tmp_path / "home"
     home.mkdir()
+    monkeypatch.setenv("CROSSCHECK_HOME", str(home))
     (home / "config.toml").write_text(
         '[routing]\nscan_env = false\nscan_ports = false\nrequest_timeout_s = 30\n'
         f'[[endpoints]]\nname = "mock"\nbase_url = "{mock_server.base}"\nkind = "lmstudio"\n'
@@ -459,7 +495,10 @@ def test_mcp_long_status_wait_does_not_block_other_requests(repo, mock_server, t
         call(2, "crosscheck_session_start", {"root": str(repo), "session_id": "s"})
         recv_id(2)
         write(repo, "a.py", "x = 1\n")
-        call(3, "crosscheck_review_start", {"tier": "t0", "root": str(repo), "session_id": "s"})
+        call(6, "crosscheck_review_open", {"root": str(repo), "session_id": "s", "turn_id": "test"})
+        owner = json.loads(recv_id(6)["result"]["content"][0]["text"])
+        call(3, "crosscheck_review_start", {"tier": "t0", "root": str(repo), "session_id": "s",
+             "run_id": owner["run_id"], "owner_token": owner["owner_token"]})
         job = json.loads(recv_id(3)["result"]["content"][0]["text"])["job_id"]
         call(4, "crosscheck_review_status", {"job_id": job, "wait_seconds": 20})
         _t.sleep(0.5)
@@ -472,6 +511,13 @@ def test_mcp_long_status_wait_does_not_block_other_requests(repo, mock_server, t
                 order.append((msg["id"], round(_t.time() - sent, 1)))
         assert order[0][0] == 5 and order[0][1] < 3, order   # tools/list was not held up
     finally:
+        from crosscheck import runs
+        runs.close_turn("s", "test")
+        deadline = _t.monotonic() + 35
+        while any(j["state"] == "active" for r in runs.list_runs() for j in runs.jobs(r["id"])):
+            if _t.monotonic() >= deadline:
+                break
+            _t.sleep(0.1)
         proc.kill()
         proc.wait(timeout=30)
         for pipe in (proc.stdin, proc.stdout, proc.stderr):

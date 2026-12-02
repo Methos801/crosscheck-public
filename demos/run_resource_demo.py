@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -23,7 +24,7 @@ SOURCE = Path(__file__).resolve().parents[1] / "src"
 if SOURCE.is_dir():
     sys.path.insert(0, str(SOURCE))
 
-from crosscheck import __version__, config, discovery, engine, planner, slots
+from crosscheck import __version__, config, discovery, engine, planner, runs, slots
 
 SESSION = "synthetic-resource-demonstration"
 LOCAL_URL = "http://127.0.0.1:1234/v1"
@@ -170,6 +171,31 @@ def job_summary(job: engine.Job) -> dict:
                                   "delegated", "recorded", "stale", "errors")}
 
 
+@contextmanager
+def fixture_environment(name, value):
+    previous = os.environ.get(name)
+    os.environ[name] = str(value)
+    try:
+        yield
+    finally:
+        if previous is None:
+            del os.environ[name]
+        else:
+            os.environ[name] = previous
+
+
+def owned_fixture_job(root, cfg, report, turn):
+    owner = runs.create(root, SESSION, turn)
+    try:
+        job_id, _ = runs.reserve(owner["run_id"], root, SESSION, owner["owner_token"], "t0", None)
+        with fixture_environment("CROSSCHECK_WORKER_ID", job_id):
+            job = engine.run(root, cfg, "t0", session_id=SESSION, report=report, env={})
+        runs.publish(job_id, job.summary(), "done")
+        return job_summary(job)
+    finally:
+        runs.close_turn(SESSION, turn)
+
+
 def run() -> dict:
     scenarios = []
     checks = []
@@ -183,7 +209,7 @@ def run() -> dict:
         temp = Path(directory)
         root = temp / "synthetic-source"
         root.mkdir()
-        with patch.dict(os.environ, {"CROSSCHECK_HOME": str(temp / "crosscheck-state")}), \
+        with fixture_environment("CROSSCHECK_HOME", temp / "crosscheck-state"), \
              patch("crosscheck.net.request_json", side_effect=AssertionError("Network is forbidden in this fixture")) as http, \
              patch("crosscheck.net.port_open", side_effect=AssertionError("Port probing is forbidden in this fixture")) as ports:
             cfg = configuration()
@@ -219,7 +245,7 @@ def run() -> dict:
             discovery_cfg = copy.deepcopy(cfg)
             discovery_cfg["endpoints"] = [{"name": "unapproved-cloud", "base_url": "https://models.example.com/v1"}]
             candidate_policy = discovery.candidate_endpoints(discovery_cfg, {})
-            confirm("Cloud candidate is marked not contacted before any probe", len(candidate_policy) == 1 and "not contacted" in candidate_policy[0].get("skipped", ""))
+            confirm("Cloud candidate is marked not contacted before any probe", len(candidate_policy) == 1 and candidate_policy[0].get("billing_status") == "metered_or_public" and bool(candidate_policy[0].get("skipped")))
             scenarios.append({
                 "id": "policy-exclusions", "title": "Availability does not override the user's routing policy",
                 "question": "Why not send the packet to every listed model?",
@@ -293,7 +319,7 @@ def run() -> dict:
                 busy = slots.in_use(LOCAL_URL, per_endpoint=1, total=1)
                 confirm("The acquired lease is visible to slot inspection", busy["machine"] == 1 and busy["endpoint"] == 1)
                 confirm("A competing request cannot acquire the same endpoint", slots.try_acquire(LOCAL_URL, 1, 1) is None)
-                busy_job = job_summary(engine.run(root, busy_cfg, "t0", session_id=SESSION, report=report, env={}))
+                busy_job = owned_fixture_job(root, busy_cfg, report, "busy-fixture")
                 confirm("An actual engine job delegates all six file groups when the slot is occupied", len(busy_job["delegated"]) == 6)
                 confirm("Busy fallback does not record invented local reviews", not busy_job["recorded"] and not busy_job["errors"])
                 confirm("Busy fallback reports the slot reason", all("slots busy" in d["reason"] for d in busy_job["delegated"]))
@@ -313,7 +339,7 @@ def run() -> dict:
             })
 
             unavailable = {"host": {}, "endpoints": []}
-            unavailable_job = job_summary(engine.run(root, cfg, "t0", session_id=SESSION, report=unavailable, env={}))
+            unavailable_job = owned_fixture_job(root, cfg, unavailable, "offline-fixture")
             confirm("No local route yields six explicit host handoffs", len(unavailable_job["delegated"]) == 6)
             confirm("The no-route job neither drops work nor fabricates review records", unavailable_job["packets_total"] == unavailable_job["packets_finished"] and not unavailable_job["recorded"])
             scenarios.append({
@@ -325,9 +351,15 @@ def run() -> dict:
                 "source_functions": ["engine._run", "engine._whole_targets", "engine._delegation"],
             })
 
-            packet = engine.packet_prompt(root, cfg, "t0", "demo_shop/totals.py", session_id=SESSION)
             requirements = engine.requirements(root, cfg, scope)
-            system = engine.t2_brief(root, cfg, SESSION)
+            coordinator = runs.create(root, SESSION, "system-fixture")
+            try:
+                packet = engine.packet_prompt(root, cfg, "t0", "demo_shop/totals.py", session_id=SESSION,
+                                              run_id=coordinator["run_id"], owner_token=coordinator["owner_token"])
+                system = engine.t2_brief(root, cfg, SESSION, run_id=coordinator["run_id"],
+                                         owner_token=coordinator["owner_token"])
+            finally:
+                runs.close_turn(SESSION, "system-fixture")
             confirm("The delegated packet names a concrete file and has an issued ticket", packet["files"] == ["demo_shop/totals.py"] and bool(packet["ticket"]))
             confirm("The six-file change requires the head-level system review", requirements["t2_required"] is True)
             confirm("The system brief provides source scope and rehearsal guidance", "systems integrator" in system["brief"] and "rehearsals" in system["brief"])

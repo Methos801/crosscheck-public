@@ -14,6 +14,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 @pytest.fixture(autouse=True)
 def _isolated_home(tmp_path, monkeypatch):
+    # Keep inherited Git command-line settings out of the disposable repositories.
+    # Windows can drop an inherited empty GIT_CONFIG_VALUE when a fixture restores it.
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "0")
     test_home = tmp_path / "cchome"
     test_home.mkdir()
     # Existing gate regressions exercise an explicit enforcement installation.
@@ -21,6 +24,9 @@ def _isolated_home(tmp_path, monkeypatch):
     (test_home / "config.toml").write_text('[gate]\nmode = "enforce"\n', encoding="utf-8")
     monkeypatch.setenv("CROSSCHECK_HOME", str(test_home))
     monkeypatch.delenv("CROSSCHECK_GATE", raising=False)
+    # The default test caller is a standalone foreground CLI. Hosted scenarios opt in below.
+    for name in ("CODEX_THREAD_ID", "CODEX_SESSION_ID", "CROSSCHECK_WORKER_ID"):
+        monkeypatch.delenv(name, raising=False)
 
 
 def git(root, *args):
@@ -109,31 +115,38 @@ def make_handler(state: MockState):
             body = json.loads(self.rfile.read(n) or b"{}")
             with state.lock:
                 state.requests.append((self.path, body))
+                # Each request keeps the behavior selected when it arrived.
+                load_delay = state.load_delay
+                fail_all = state.fail_all
+                reject_response_format = state.reject_response_format
+                on_request = state.on_request
+                delay = state.delay
+                bad_envelope = state.bad_envelope
             if self.path == "/api/v1/models/load":
                 with state.lock:
                     state.loads.append(body)
-                if state.load_delay:
-                    time.sleep(state.load_delay)  # a real load takes a while
+                if load_delay:
+                    time.sleep(load_delay)  # a real load takes a while
                 with state.lock:
                     state.loaded[body["model"]] = True
                 return self._send(200, {"status": "loaded", "load_config":
                                         {"context_length": body.get("context_length")}})
             if self.path != "/v1/chat/completions":
                 return self._send(404, {})
-            if state.fail_all:
+            if fail_all:
                 return self._send(503, {"error": "down"})
-            if state.reject_response_format and "response_format" in body:
+            if reject_response_format and "response_format" in body:
                 return self._send(400, {"error": "response_format unsupported"})
             with state.lock:
                 state.inflight += 1
                 state.peak = max(state.peak, state.inflight)
             try:
-                if state.on_request:
-                    state.on_request(body)
-                if state.delay:
-                    time.sleep(state.delay)
+                if on_request:
+                    on_request(body)
+                if delay:
+                    time.sleep(delay)
                 content = body["messages"][-1]["content"]
-                review = {"answer": "looks fine"} if state.bad_envelope else _review_for(content)
+                review = {"answer": "looks fine"} if bad_envelope else _review_for(content)
                 text = "<think>let me look</think>\n```json\n" + json.dumps(review) + "\n```"
             finally:
                 with state.lock:

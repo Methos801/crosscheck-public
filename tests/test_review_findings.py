@@ -210,8 +210,12 @@ def test_07_no_credentialed_or_cloud_probe_without_user_opt_in(monkeypatch):
     sent.clear()
     assert cfg["routing"]["scan_env"] is False
     assert cfg["routing"]["hybrid"] == "local-first"
-    cfg["routing"]["scan_env"] = True
-    cfg["routing"]["env_credentials"] = True                    # user opt-in
+    cfg["routing"]["env_credentials"] = True
+    discovery.scan(cfg, env=env, host=HOST_NO_GPU)
+    assert not sent
+    cfg["endpoints"] = [{"_user_owned": True, "billing": "self_hosted", "name": "mac", "base_url_env": "MAC_URL_ENDPOINT",
+                         "api_key_env": "MAC_API_KEY", "approved_env": ["MAC_URL_ENDPOINT", "MAC_API_KEY"],
+                         "approved_base_url": "https://mac.tailnet.ts.net/v1"}]
     discovery.scan(cfg, env=env, host=HOST_NO_GPU)
     assert any(k == "sk-dummydummydummy1111" for _, k in sent)
     assert not any("example.com" in u for u, _ in sent)

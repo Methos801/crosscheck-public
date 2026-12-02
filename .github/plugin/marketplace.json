@@ -5,13 +5,13 @@
   },
   "metadata": {
     "description": "Advisory hybrid review and verification for coding agents with resource-aware routing and versioned evidence",
-    "version": "0.2.2-dev.0"
+    "version": "0.3.0"
   },
   "plugins": [
     {
       "name": "crosscheck",
       "description": "Advisory hybrid review and verification for coding agents with resource-aware routing and versioned evidence",
-      "version": "0.2.2-dev.0",
+      "version": "0.3.0",
       "source": "./adapters/copilot"
     }
   ]

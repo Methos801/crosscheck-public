@@ -1,6 +1,6 @@
 # Compatibility and evidence
 
-This matrix describes the source core **0.2.1**, public advisory core **0.2.2**, and Cowork adapter **1.2.0-Cowork**. Component version numbers are independent and must not be silently equated.
+This matrix describes the original source baseline **0.2.1**, public advisory core **0.3.0**, and Cowork adapter **1.2.0-Cowork**. Component version numbers are independent and must not be silently equated.
 
 ## Evidence labels
 
@@ -16,9 +16,9 @@ The demonstrator builds on presentation revision **2**. Presentation and compati
 
 | Surface | Available implementation | Observed evidence | Public candidate status |
 |---|---|---|---|
-| Python CLI | Session baseline, planning, routing, review records, verification, gate | Current local validation records 105 tests on Linux/Python 3.12.14/MCP 1.29.0; both synthetic mechanisms have recorded results | Consult the local verification record for the exact commit across Windows/Linux, Python 3.11/3.13 and MCP 1.29.0/2.x. Native-host qualification remains separate. |
+| Python CLI | Session baseline, planning, routing, review records, verification, gate | Public 0.3.0 wheel tested outside the checkout on Windows, Python 3.11.15 and MCP 2.3.0. The 105-test Linux result belongs to an earlier revision. | See the release verification asset for exact platform coverage, upgrade, rollback, and the two-owner rehearsal. |
 | MCP stdio server | Core operations exposed as tools | Protocol tests are present; native-host version response reported in Codex | Protocol and native host checks remain distinct |
-| Claude Code | Skill, reviewer agents, session and stop adapters | Adapter documentation and tests | Full start, edit, block, resume, review, verify, pass record pending |
+| Claude Code | Skill, reviewer agents, session and stop adapters | Adapter documentation and tests | Default WARN allowed the stop and explicit enforce caused a second turn in the public Claude Code fixture. Full native protocol pending. |
 | Codex | Skill, agent profiles, session and stop adapters | Core version 0.2.1 read through a session is reported | Full start, edit, block, resume, review, verify, pass record pending |
 | Copilot CLI | Skill, agents, session and stop adapters | Adapter documentation and tests | Full host protocol pending |
 | Copilot application / VS Code | Skill, agent and MCP integration definitions | Hook behavior is not established by the source matrix | Experimental; do not claim stop enforcement |

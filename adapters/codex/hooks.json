@@ -3,6 +3,12 @@
     "SessionStart": [
       { "matcher": "startup|resume", "hooks": [ { "type": "command", "command": "crosscheck hook session-start", "timeout": 30 } ] }
     ],
+    "UserPromptSubmit": [
+      { "hooks": [ { "type": "command", "command": "crosscheck hook turn-start", "timeout": 15 } ] }
+    ],
+    "PostCompact": [
+      { "hooks": [ { "type": "command", "command": "crosscheck hook post-compact", "timeout": 15 } ] }
+    ],
     "Stop": [
       { "hooks": [ { "type": "command", "command": "crosscheck hook stop", "timeout": 60 } ] }
     ]

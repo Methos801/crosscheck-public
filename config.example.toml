@@ -34,5 +34,6 @@ packet_max_tokens = 24000
 
 # After choosing a local endpoint, remove endpoints = [] above and append the
 # appropriate endpoint table. README.md contains a complete loopback LM Studio
-# entry. Never store an API key in this file. Explicit api_key_env entries are
-# trusted user choices even when heuristic env_credentials is false.
+# entry. For self-hosted services using a key, set billing = "self_hosted",
+# approved_base_url to the exact service URL, and approved_env to the specific
+# variable names the user has authorized for this destination before lookup.

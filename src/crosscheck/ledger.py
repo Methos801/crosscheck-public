@@ -115,8 +115,16 @@ def append(root: Path, record: dict) -> dict:
             fh.flush()
             os.fsync(fh.fileno())
 
-    with locked(root):
+    jid = os.environ.get("CROSSCHECK_WORKER_ID")
+    if jid:
+        from . import runs
+    with (runs.guard(jid) if jid else contextlib.nullcontext()), locked(root):
         retry(lambda: _quarantine_torn_tail(path))
+        ticket = record.get("ticket")
+        if record.get("kind") == "review" and ticket:
+            for prior in records(root):
+                if prior.get("kind") == "review" and prior.get("ticket") == ticket:
+                    raise ValueError(f"ticket {ticket} was already used; get a new packet")
         retry(write)
     return record
 

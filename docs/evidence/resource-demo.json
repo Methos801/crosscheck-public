@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "demo": "resource-aware-review-planning",
-  "crosscheck_version": "0.2.2",
+  "crosscheck_version": "0.3.0",
   "proof_boundary": "Actual CrossCheck routing, packet planning, slot locks and delegation decisions with synthetic resource/provider inputs; no live model, native host or network.",
   "does_not_establish": [
     "model review quality",
@@ -199,7 +199,8 @@
             "base_url": "https://models.example.com/v1",
             "source": "config",
             "scope": "cloud",
-            "skipped": "cloud endpoint; not contacted (allow_cloud_endpoints is off)"
+            "billing_status": "metered_or_public",
+            "skipped": "public or metered API requires a separately approved host handoff"
           }
         ]
       },
@@ -244,31 +245,31 @@
             "end": 102
           },
           {
-            "start": 83,
-            "end": 184
+            "start": 88,
+            "end": 187
           },
           {
-            "start": 165,
-            "end": 266
+            "start": 173,
+            "end": 272
           },
           {
-            "start": 247,
-            "end": 348
+            "start": 258,
+            "end": 357
           },
           {
-            "start": 329,
-            "end": 430
+            "start": 343,
+            "end": 442
           },
           {
-            "start": 411,
-            "end": 512
+            "start": 428,
+            "end": 527
           },
           {
-            "start": 493,
-            "end": 594
+            "start": 513,
+            "end": 612
           },
           {
-            "start": 575,
+            "start": 598,
             "end": 647
           }
         ],
@@ -277,24 +278,28 @@
             "tier": "t0",
             "file": "demo_shop/shipping.py",
             "reason": "optional overflow: ask before sending to a host",
+            "fingerprint": "1d4f613d325c77db",
             "suggested_agent": "crosscheck_unit_luna"
           },
           {
             "tier": "t0",
             "file": "demo_shop/pricing.py",
             "reason": "optional overflow: ask before sending to a host",
+            "fingerprint": "cd7e12f7f880eaca",
             "suggested_agent": "crosscheck_unit_luna"
           },
           {
             "tier": "t0",
             "file": "demo_shop/checkout.py",
             "reason": "optional overflow: ask before sending to a host",
+            "fingerprint": "40556dfa5797568c",
             "suggested_agent": "crosscheck_unit_luna"
           },
           {
             "tier": "t0",
             "file": "demo_shop/export_fields.py",
             "reason": "optional overflow: ask before sending to a host",
+            "fingerprint": "23ff0033a9bcd220",
             "suggested_agent": "crosscheck_unit"
           }
         ],
@@ -381,36 +386,42 @@
               "tier": "t0",
               "file": "demo_shop/checkout.py",
               "reason": "local review slots busy (other sessions); give this to a host subagent",
+              "fingerprint": "40556dfa5797568c",
               "suggested_agent": "crosscheck_unit_luna"
             },
             {
               "tier": "t0",
               "file": "demo_shop/export_fields.py",
               "reason": "local review slots busy (other sessions); give this to a host subagent",
+              "fingerprint": "23ff0033a9bcd220",
               "suggested_agent": "crosscheck_unit"
             },
             {
               "tier": "t0",
               "file": "demo_shop/pricing.py",
               "reason": "local review slots busy (other sessions); give this to a host subagent",
+              "fingerprint": "cd7e12f7f880eaca",
               "suggested_agent": "crosscheck_unit_luna"
             },
             {
               "tier": "t0",
               "file": "demo_shop/shipping.py",
               "reason": "local review slots busy (other sessions); give this to a host subagent",
+              "fingerprint": "1d4f613d325c77db",
               "suggested_agent": "crosscheck_unit_luna"
             },
             {
               "tier": "t0",
               "file": "demo_shop/tax.py",
               "reason": "local review slots busy (other sessions); give this to a host subagent",
+              "fingerprint": "d10b185249031e4d",
               "suggested_agent": "crosscheck_unit_luna"
             },
             {
               "tier": "t0",
               "file": "demo_shop/totals.py",
               "reason": "local review slots busy (other sessions); give this to a host subagent",
+              "fingerprint": "5e7573fe9c66d206",
               "suggested_agent": "crosscheck_unit_luna"
             }
           ],
@@ -449,36 +460,42 @@
             "tier": "t0",
             "file": "demo_shop/checkout.py",
             "reason": "no local route for t0",
+            "fingerprint": "40556dfa5797568c",
             "suggested_agent": "crosscheck_unit_luna"
           },
           {
             "tier": "t0",
             "file": "demo_shop/export_fields.py",
             "reason": "no local route for t0",
+            "fingerprint": "23ff0033a9bcd220",
             "suggested_agent": "crosscheck_unit"
           },
           {
             "tier": "t0",
             "file": "demo_shop/pricing.py",
             "reason": "no local route for t0",
+            "fingerprint": "cd7e12f7f880eaca",
             "suggested_agent": "crosscheck_unit_luna"
           },
           {
             "tier": "t0",
             "file": "demo_shop/shipping.py",
             "reason": "no local route for t0",
+            "fingerprint": "1d4f613d325c77db",
             "suggested_agent": "crosscheck_unit_luna"
           },
           {
             "tier": "t0",
             "file": "demo_shop/tax.py",
             "reason": "no local route for t0",
+            "fingerprint": "d10b185249031e4d",
             "suggested_agent": "crosscheck_unit_luna"
           },
           {
             "tier": "t0",
             "file": "demo_shop/totals.py",
             "reason": "no local route for t0",
+            "fingerprint": "5e7573fe9c66d206",
             "suggested_agent": "crosscheck_unit_luna"
           }
         ],
@@ -537,7 +554,7 @@
     "files": [
       "demo_shop/totals.py"
     ],
-    "ticket": "1ceb25d762ac",
+    "ticket": "c04c2ab42d5e",
     "ticket_note": "Actual ticket from this disposable run; identifiers vary between runs.",
     "source_sha256": "5e7573fe9c66d2068fce136f708842aa275d270380964618e2d67cf7192c0e01",
     "source_fingerprint": "5e7573fe9c66d206",

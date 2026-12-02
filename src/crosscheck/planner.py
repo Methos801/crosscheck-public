@@ -9,8 +9,10 @@ import fnmatch
 import hashlib
 import os
 import re
+import stat
 import subprocess
-from collections import defaultdict
+from collections import defaultdict, deque
+from itertools import combinations
 from pathlib import Path, PurePosixPath
 
 CHARS_PER_TOKEN = 3.5
@@ -59,12 +61,20 @@ def head(root: Path) -> str | None:
         return None
 
 
+class StaleInput(ValueError):
+    """File bytes differ from the revision admitted for review."""
+
+
+def _content_hash(data: bytes) -> str:
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()[:16]
+
+
 def file_hash(path: Path) -> str | None:
     try:
         data = path.read_bytes()
     except OSError:
         return None
-    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()[:16]
+    return _content_hash(data)
 
 
 def composite_hash(files: dict[str, str]) -> str:
@@ -96,7 +106,11 @@ def safe_path(root: Path, rel: str) -> Path:
     cur = Path(root)
     for part in parts:
         cur = cur / part
-        if cur.is_symlink():
+        try:
+            info = cur.lstat()
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
             raise ValueError(f"{rel}: symlink; not followed")
     full = Path(root) / PurePosixPath(rel)
     try:
@@ -125,6 +139,44 @@ def old_text(root: Path, ref: str | None, rel: str) -> str:
         return ""
 
 
+def removal_references(root: Path, rel: str, old: str, lang: str, limit: int = 80):
+    """The callers visible to a removal reviewer and the revision of each caller."""
+    names = {n for n in declared_names(old, lang) if len(n) >= 4}
+    stem = PurePosixPath(rel).stem
+    if len(stem) >= 3 and stem != "__init__":
+        names.add(stem)
+    if not names:
+        return [], {}
+    patterns = [arg for name in sorted(names)[:40] for arg in ("-e", name)]
+    result = subprocess.run(["git", "-C", str(root), "grep", "-z", "-n", "-I", "-w",
+                             "--untracked", *patterns, "--", ".", ":(exclude).crosscheck/**"],
+                            capture_output=True, stdin=subprocess.DEVNULL, timeout=30,
+                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    if result.returncode not in (0, 1):
+        raise GitError("unable to verify callers of deleted file " + rel)
+    references, callers = [], {}
+    cached_path, source_lines = None, []
+    for match in re.finditer(rb"([^\0]+)\0(\d+)\0([^\n]*)\n", result.stdout):
+        path = os.fsdecode(match[1])
+        number = match[2].decode("ascii")
+        snippet = match[3].rstrip(b"\r").decode("utf-8", "replace")
+        if path != rel:
+            if path != cached_path:
+                try:
+                    data = safe_path(root, path).read_bytes()
+                except FileNotFoundError as exc:
+                    raise StaleInput(f"caller of {rel} disappeared during reference discovery: {path}") from exc
+                callers[path] = _content_hash(data)
+                source_lines = data.split(b"\n")
+                cached_path = path
+            index = int(number) - 1
+            if not 0 <= index < len(source_lines) or source_lines[index].rstrip(b"\r") != match[3].rstrip(b"\r"):
+                raise StaleInput(f"caller of {rel} changed during reference discovery: {path}")
+            if len(references) < limit:
+                references.append(f"{path}:{number}:{snippet}"[:240])
+    return references, callers
+
+
 def fingerprint(root: Path, rel: str, ref: str | None) -> str | None:
     """Content identity of a path in scope: sha of the file, or 'deleted:<blob>' for a
     file removed since the base. None when unreadable."""
@@ -132,7 +184,11 @@ def fingerprint(root: Path, rel: str, ref: str | None) -> str | None:
     if full.exists():
         return file_hash(full) if full.is_file() else None
     blob = old_blob(root, ref, rel)
-    return f"deleted:{blob[:16]}" if blob else "deleted:unknown"
+    if not blob:
+        return "deleted:unknown"
+    _, callers = removal_references(root, rel, old_text(root, ref, rel),
+                                    LANG.get(PurePosixPath(rel).suffix.lower(), "text"))
+    return f"deleted:{blob[:16]}:{composite_hash(callers)}"
 
 
 def changed_files(root: Path, cfg: dict, base_commit: str | None = None,
@@ -223,8 +279,10 @@ def changed_files(root: Path, cfg: dict, base_commit: str | None = None,
     return out
 
 
-def read_text(path: Path) -> str:
+def read_text(path: Path, expected: str | None = None) -> str:
     data = path.read_bytes()
+    if expected is not None and _content_hash(data) != expected:
+        raise StaleInput(f"stale ticket or packet: {path.name} changed before read")
     for enc in ("utf-8-sig", "utf-16"):
         try:
             text = data.decode(enc)
@@ -438,10 +496,10 @@ def clusters(root: Path, files: list[str], max_size: int = 6) -> list[list[str]]
         for start in members:
             if start in seen:
                 continue
-            queue = [start]
+            queue = deque([start])
             seen.add(start)
             while queue:
-                cur = queue.pop(0)
+                cur = queue.popleft()
                 order.append(cur)
                 for n in sorted(adj[cur]):
                     if n in members and n not in seen:
@@ -449,9 +507,19 @@ def clusters(root: Path, files: list[str], max_size: int = 6) -> list[list[str]]
                         queue.append(n)
         # Even split so no chunk is a lone file or exceeds max_size.
         n_chunks = -(-len(order) // max_size)
-        size = -(-len(order) // n_chunks)
-        for i in range(0, len(order), size):
-            out.append(sorted(order[i:i + size]))
+        size, extra = divmod(len(order), n_chunks)
+        start = 0
+        for index in range(n_chunks):
+            end = start + size + (index < extra)
+            out.append(sorted(order[start:end]))
+            start = end
+    covered = {tuple(sorted((a, b))) for group in out for a in group for b in group if a != b}
+    for a, neighbors in sorted(adj.items()):
+        missing = [b for b in sorted(neighbors) if tuple(sorted((a, b))) not in covered]
+        for index in range(0, len(missing), max(1, max_size - 1)):
+            group = [a, *missing[index:index + max(1, max_size - 1)]]
+            out.append(sorted(group))
+            covered.update(combinations(sorted(group), 2))
     return sorted(out)
 
 
@@ -459,22 +527,30 @@ def clusters(root: Path, files: list[str], max_size: int = 6) -> list[list[str]]
 
 def t0_units(root: Path, rel: str, budget_tokens: int) -> list[dict]:
     """One packet per file, or overlapping line windows when the file is too big."""
-    text = read_text(safe_path(root, rel))
+    return text_units(rel, read_text(safe_path(root, rel)), budget_tokens)
+
+
+def text_units(rel, text, budget_tokens):
     lines = text.split("\n")
     lang = LANG.get(PurePosixPath(rel).suffix.lower(), "text")
-    if tokens(text) <= budget_tokens:
+    if sum(len(line) + len(str(i)) + 4 for i, line in enumerate(lines, 1)) <= budget_tokens * CHARS_PER_TOKEN:
         return [{"file": rel, "lang": lang, "start": 1, "end": len(lines), "chunks": 1,
                  "chunk": 1}]
-    avg = max(len(text) / max(len(lines), 1), 1.0)
-    window = max(int(budget_tokens * CHARS_PER_TOKEN / avg) - 10, 60)
-    overlap = min(30, window // 5)
-    units, start = [], 1
-    while start <= len(lines):
-        end = min(start + window - 1, len(lines))
-        units.append({"file": rel, "lang": lang, "start": start, "end": end})
+    capacity = max(1, int(budget_tokens * CHARS_PER_TOKEN))
+    units, start = [], 0
+    while start < len(lines):
+        end, used = start, 0
+        while end < len(lines):
+            cost = len(lines[end]) + len(str(end + 1)) + 4
+            if end > start and used + cost > capacity:
+                break
+            used += cost
+            end += 1
+        units.append({"file": rel, "lang": lang, "start": start + 1, "end": end,
+                      "oversized_line": used > capacity})
         if end == len(lines):
             break
-        start = end - overlap + 1
+        start = end - min(15, (end - start) // 5)
     for i, u in enumerate(units, 1):
         u["chunks"], u["chunk"] = len(units), i
     return units

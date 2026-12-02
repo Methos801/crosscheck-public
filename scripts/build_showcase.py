@@ -25,6 +25,7 @@ SOURCES = (
     ".github/ISSUE_TEMPLATE/bug_report.yml", "demos/README.md", "demos/run_demo.py",
     "demos/run_resource_demo.py", "src/crosscheck/discovery.py", "src/crosscheck/engine.py",
     "src/crosscheck/hostinfo.py", "src/crosscheck/profiles.py", "src/crosscheck/planner.py",
+    "src/crosscheck/runs.py", "src/crosscheck/recovery.py", "src/crosscheck/owned_worker.py",
     "src/crosscheck/slots.py", "src/crosscheck/findings.py", "src/crosscheck/ledger.py",
     "src/crosscheck/prompts.py", "src/crosscheck/config.py", "src/crosscheck/server.py",
     "src/crosscheck/dispatch.py", "src/crosscheck/cli.py", "src/crosscheck/net.py",

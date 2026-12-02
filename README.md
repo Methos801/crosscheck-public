@@ -8,9 +8,13 @@ CrossCheck gives a capable coding agent a practical way to use a mixed team of l
 
 Its concrete implementation is source-bound code review and verification. That implementation demonstrates a broader architectural idea: use economical, available inference for well-defined work while keeping difficult reasoning, adjudication and final acceptance with the appropriate lead. Local inference supplements the frontier workflow; host subagents provide another execution path under the host's own model and account configuration.
 
-**Public source demonstrator:** core **0.2.2**, derived from reviewed core **0.2.1**. The separate Cowork adapter is **1.2.0-Cowork**. This advisory portfolio edition is available at [Methos801/crosscheck-public](https://github.com/Methos801/crosscheck-public). Reviews operate on a local working tree before it is pushed.
+**Public source demonstrator:** core **0.3.0**, with the 0.3.0 review runtime. The separate Cowork adapter is **1.2.0-Cowork**. This advisory portfolio edition is available at [Methos801/crosscheck-public](https://github.com/Methos801/crosscheck-public). Reviews operate on a local working tree before it is pushed.
 
 Created by **Jacob Davis through AI-assisted development**. The portfolio focus is architecture, bounded delegation, review judgment, failure handling and evidence design. The implementation, source examples and reproducible checks make those contributions open to technical inspection.
+
+## What is new in public 0.3.0
+
+Reviews belong to a session and turn. Cancelling one owner preserves its peers. An early correction can change which files and callers need review. A resumed session recovers pending packets and repair intent. Once verification passes, cleanup reads back its receipt before removing eligible temporary packets. The public defaults are advisory, local-first, and limited to models already loaded.
 
 ## Understand the project
 
@@ -211,7 +215,7 @@ max_parallel = 2
 
 ### Host adapters
 
-The intended integrations are a stdio MCP server started with `crosscheck serve`, a skill, and, where the host supports them, session and stop hooks. Model names in supplied agent profiles are examples from the development environment; select models actually offered by the target account and host.
+For setup by host, see the [desktop setup and recovery guide](docs/local-verification.md#desktop-setup). Keep the public wheel in its own environment if another edition is installed. The intended integrations are a stdio MCP server started with `crosscheck serve`, a skill, and, where the host supports them, session and stop hooks. Model names in supplied agent profiles are examples from the development environment; select models actually offered by the target account and host.
 
 An exploratory installation in an isolated pilot environment is necessary to run the candidate's [host-verification protocol](docs/host-verification.md). Verified support or enforcement claims require that protocol to pass for the named surface. The public release must include both PowerShell and POSIX paths without overwriting existing user hooks or agent instructions.
 

@@ -42,7 +42,8 @@ Do not skip T0 because the code "looks fine" or because a quick run passed.
    local models and how much capacity are available. Do not load or unload models
    yourself; CrossCheck does not load models by default in this pilot. Automatic loading requires
    an explicit trusted user setting and remains subject to memory and contention checks.
-2. **Build in units.** When a file is finished, call `crosscheck_review_start(tier="t0")`
+2. **Own the run.** Open an attached run with `crosscheck_review_open`, the repository, session and current turn. Pass its run ID, session and private owner token to review starts and the T2 brief. Renew only from the active turn using `crosscheck_review_heartbeat`. After compaction, recover the worklist with `crosscheck_review_runs` and `crosscheck_worklist`. A host without a turn ID can choose a fresh foreground ID and close it at turn end. Background work requires the user’s authorization and a finite deadline. Cancel only the selected run with `crosscheck_review_cancel`.
+   **Build in units.** When a file is finished, call `crosscheck_review_start(tier="t0")`
    and keep working on code that does not depend on that file while it runs. Poll with
    `crosscheck_review_status`.
 3. **Review locally.** Run Crosscheck and tests locally. Keep a delegated packet pending for local retry. Ask before sending source to any hosted reviewer. Obtain separate approval for the provider, model, cost ceiling and credential before accessing a metered API. Never add or dispatch GitHub Actions for Crosscheck.
@@ -51,7 +52,7 @@ Do not skip T0 because the code "looks fine" or because a quick run passed.
    shows the removed code and what still references it. Use bounded review packets so each reviewer has a clear scope. Sizing and per-surface subagent names are in
    [references/review-tree.md](references/review-tree.md) and
    [references/surfaces.md](references/surfaces.md).
-4. **Adjudicate.** Read every blocker and major finding. Cheap reviewers over-report;
+4. **Adjudicate.** Save repair intent before editing. Compare stored before-and-after fingerprints on resume. Replan after a correction and inspect affected callers before a dependent seam. Following a passing verification, preview `crosscheck_finalize` and clean eligible packets under the verified receipt. Read every blocker and major finding. Cheap reviewers over-report;
    that is the price of their recall, and judging them is your job. Fix what is real.
    For what is wrong, check the code first, then `crosscheck_resolve(status="dismissed")`
    with the concrete reason (what already prevents it). Dismissals are counted and
@@ -90,12 +91,7 @@ not skip what the gate requires.
 
 ## When the tools are missing
 
-If the Crosscheck MCP server is not connected, follow the same tree by hand: one cheap
-subagent per changed file using the T0 prompt shape in
-[references/review-tree.md](references/review-tree.md), one mid-tier subagent per group
-of related files, and your own T2 pass with the hazard lens. Keep a short ledger in your
-reply (file, reviewer, verdict, findings fixed). The CLI (`crosscheck review`,
-`crosscheck gate`) does the same from a terminal.
+Use the installed local CLI if this host cannot reach the MCP server. Preserve the session, its outstanding work and the local review evidence. If neither route is available, report the pending review. Ask before delegating to a host reviewer or accessing a metered credential.
 
 ## Report
 

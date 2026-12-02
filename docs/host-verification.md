@@ -4,7 +4,7 @@
 
 Determine whether a specific host actually invokes the CrossCheck integration and honors its result. The protocol distinguishes a core gate result, a host action, and human acceptance. It uses a throwaway synthetic repository and an isolated CrossCheck user configuration.
 
-**Current result:** native-host enforcement remains unverified for the 0.2.2 advisory edition. The static demonstration and raw MCP tests do not satisfy this protocol.
+**Public 0.3.0 observation.** The public wheel and Claude Code adapter were exercised together on Windows with a scripted local provider. Default advisory mode allowed a completion claim with missing evidence. With explicit enforcement the host received the block and continued. The remaining native-host qualification cases are open. [Partial host run record](host-run-record.json)
 
 ## Before the run
 

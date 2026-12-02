@@ -12,7 +12,7 @@ Include the package and adapter versions, operating system, a minimal sanitized 
 
 ## Supported status
 
-The public source version **0.2.2** is an advisory demonstrator. It has no established production support commitment. A later supported release must list its version and support scope explicitly. No enterprise service level or automatic patch policy is implied.
+The public source version **0.3.0** is an advisory demonstrator. It has no established production support commitment. A later supported release must list its version and support scope explicitly. No enterprise service level or automatic patch policy is implied.
 
 ## Trust boundaries
 

@@ -1,7 +1,9 @@
 """Core operations shared by the MCP server, the CLI and the hooks."""
 from __future__ import annotations
 
+import contextlib
 import json
+import os
 import queue
 import threading
 import time
@@ -9,7 +11,7 @@ import uuid
 from pathlib import Path
 
 from . import config as cfgmod
-from . import discovery, endpoint_state, findings, ledger, planner, prompts, slots
+from . import discovery, endpoint_state, findings, ledger, planner, prompts, runs, slots
 from .dispatch import CapacityError, Route, RouteError
 
 PROMPT_OVERHEAD_TOKENS = 1400
@@ -94,7 +96,9 @@ def _inherit_unfinished(root: Path, cfg: dict, sid: str) -> dict | None:
 def scope(root: Path, cfg: dict, session_id: str | None = None) -> dict:
     state = ledger.load_state(root)
     sessions = state.get("sessions", {})
-    if session_id and session_id in sessions:
+    if session_id:
+        if session_id not in sessions:
+            raise ValueError("unknown session baseline: " + session_id)
         sid, sess = session_id, sessions[session_id]
     else:
         sid, sess = ledger.latest_session(state)
@@ -155,11 +159,17 @@ def status(root: Path, cfg: dict, session_id: str | None = None) -> dict:
         found = [r for r in reviews if pred(r)]
         return max(found, key=lambda r: r.get("ts", 0)) if found else None
 
+    def matching_t2_ids(rec):
+        return {r["id"] for r in reviews if r["tier"] == "t2" and r["subject"] == rec["subject"]}
+
     def open_of(rec, tier):
+        # A second reviewer can add evidence on the same bytes. A clean second
+        # opinion cannot dispose of the first reviewer's unresolved finding.
+        matching = (r for r in reviews if r["tier"] == tier and r["subject"] == rec["subject"])
+        unique = {f["id"]: f for r in matching for f in r.get("findings", [])
+                  if f.get("severity") in blocking}
         out = []
-        for f in (rec or {}).get("findings", []):
-            if f.get("severity") not in blocking:
-                continue
+        for f in unique.values():
             res = resolutions.get(f.get("id"))
             if res and res.get("status") in ("waived", "dismissed"):
                 continue
@@ -205,9 +215,10 @@ def status(root: Path, cfg: dict, session_id: str | None = None) -> dict:
                           and set(r.get("subject", {})) == set(current))
             if cand is not None:
                 changed = {f for f, h in current.items() if cand["subject"].get(f) != h}
+                eligible = matching_t2_ids(cand)
                 fixed_files = {res.get("file") for res in resolutions.values()
                                if res.get("status") == "fixed"
-                               and res.get("t2_record") == cand.get("id")}
+                               and res.get("t2_record") in eligible}
                 if changed <= fixed_files:
                     rec = cand
                 else:
@@ -223,8 +234,9 @@ def status(root: Path, cfg: dict, session_id: str | None = None) -> dict:
         else:
             of = open_of(rec, "t2")
             # A T2 finding marked fixed must point at a file that changed since T2.
+            matching_reviews = matching_t2_ids(rec)
             for res in resolutions.values():
-                if res.get("status") == "fixed" and res.get("t2_record") == rec.get("id"):
+                if res.get("status") == "fixed" and res.get("t2_record") in matching_reviews:
                     f_file = res.get("file")
                     if f_file and rec.get("subject", {}).get(f_file) == files.get(f_file, {}).get("hash"):
                         of.append({"id": res["finding_id"], "tier": "t2", "severity": "major",
@@ -301,7 +313,7 @@ def next_actions(st: dict) -> list[str]:
     acts = []
     tiers = {m["tier"] for m in st["missing"]}
     if "t0" in tiers:
-        acts.append("Run crosscheck_review_start(tier='t0'); for packets it delegates, run "
+        acts.append("Start T0 with the active session, run ID and owner token; for packets it delegates, run "
                     "cheap subagents with crosscheck_packet_prompt and record with "
                     "crosscheck_record_review.")
     if st["open_findings"]:
@@ -310,7 +322,7 @@ def next_actions(st: dict) -> list[str]:
                     "reason it is wrong. Dismissals are listed in your final report. Only the "
                     "user can waive a real defect.")
     if "t1" in tiers:
-        acts.append("Run crosscheck_review_start(tier='t1') for the missing seam groups.")
+        acts.append("Use the active session, run ID and owner token to start T1 for the missing seam groups.")
     if "t2" in tiers:
         acts.append("Do T2 yourself or with a strong subagent from crosscheck_t2_brief; "
                     "record with crosscheck_record_review(tier='t2').")
@@ -336,11 +348,10 @@ def t0_packets(root: Path, files: dict[str, dict], budget: int,
     packets = []
     for rel in sorted(files):
         if files[rel].get("status") == "deleted":
-            lang = planner.LANG.get(Path(rel).suffix.lower(), "text")
-            packets.append({"tier": "t0", "key": rel, "hash": files[rel]["hash"], "ref": ref,
-                            "deleted": True,
-                            "unit": {"file": rel, "lang": lang, "start": 1, "end": 0,
-                                     "chunks": 1, "chunk": 1}})
+            old = planner.old_text(root, ref, rel)
+            for unit in planner.text_units(rel, old, budget):
+                packets.append({"tier": "t0", "key": rel, "hash": files[rel]["hash"], "ref": ref,
+                                "deleted": True, "unit": unit})
             continue
         for unit in planner.t0_units(root, rel, budget):
             packets.append({"tier": "t0", "key": rel, "unit": unit, "ref": ref,
@@ -348,42 +359,23 @@ def t0_packets(root: Path, files: dict[str, dict], budget: int,
     return packets
 
 
-def _references(root: Path, rel: str, old: str, lang: str, limit: int = 80) -> list[str]:
-    """Lines elsewhere in the repository that still name the deleted file or its symbols."""
-    names = {n for n in planner.declared_names(old, lang) if len(n) >= 4}
-    stem = Path(rel).stem
-    if len(stem) >= 3 and stem != "__init__":
-        names.add(stem)
-    out: list[str] = []
-    for name in sorted(names)[:40]:
-        try:
-            hits = planner._git(root, "grep", "-n", "-I", "-w", "--untracked", "-e", name)
-        except planner.GitError:
-            continue  # git grep exits 1 when nothing matches
-        for line in hits.splitlines():
-            if line.split(":", 1)[0] != rel and line not in out:
-                out.append(line[:240])
-            if len(out) >= limit:
-                return out
-    return out
-
-
 def _removal_messages(root: Path, packet: dict, style: str, budget: int):
     rel = packet["key"]
     lang = packet["unit"]["lang"]
     old = planner.old_text(root, packet.get("ref"), rel)
     old_lines = old.split("\n")
-    keep = max(int(budget * planner.CHARS_PER_TOKEN / max(len(old) / max(len(old_lines), 1), 1)), 60)
-    refs = _references(root, rel, old, lang)
+    start, end = packet["unit"]["start"], packet["unit"]["end"]
+    refs, callers = planner.removal_references(root, rel, old, lang)
+    if not packet["hash"].endswith(":" + planner.composite_hash(callers)):
+        raise planner.StaleInput("callers changed before deletion packet was built")
     msgs = prompts.removal_messages(path=rel, lang=lang,
-                                    numbered_old=planner.number_lines(old_lines[:keep]),
+                                    numbered_old=planner.number_lines(old_lines[start - 1:end], start),
                                     references=refs, style=style)
     lines = {rel: old_lines}
-    for r in refs:
-        f = r.split(":", 1)[0]
+    for f in callers:
         if f not in lines and len(lines) < 12:
             try:
-                lines[f] = planner.read_text(planner.safe_path(root, f)).split("\n")
+                lines[f] = planner.read_text(planner.safe_path(root, f), callers[f]).split("\n")
             except (OSError, ValueError):
                 pass
     return msgs, lines
@@ -391,7 +383,7 @@ def _removal_messages(root: Path, packet: dict, style: str, budget: int):
 
 def _t0_messages(root: Path, packet: dict, style: str) -> tuple[list[dict], dict[str, list[str]]]:
     u = packet["unit"]
-    text = planner.read_text(planner.safe_path(root, u["file"]))
+    text = planner.read_text(planner.safe_path(root, u["file"]), packet["hash"])
     lines = text.split("\n")
     seg = lines[u["start"] - 1:u["end"]]
     msgs = prompts.t0_messages(
@@ -402,8 +394,8 @@ def _t0_messages(root: Path, packet: dict, style: str) -> tuple[list[dict], dict
     return msgs, {u["file"]: lines}
 
 
-def _t1_messages(root: Path, members: list[str], budget: int, style: str):
-    texts = {m: planner.read_text(planner.safe_path(root, m)) for m in members}
+def _t1_messages(root: Path, members: list[str], budget: int, style: str, subject):
+    texts = {m: planner.read_text(planner.safe_path(root, m), subject[m]) for m in members}
     langs = {m: planner.LANG.get(Path(m).suffix.lower(), "text") for m in members}
     full = sum(planner.tokens(t) for t in texts.values())
     sections = []
@@ -412,21 +404,7 @@ def _t1_messages(root: Path, members: list[str], budget: int, style: str):
             sections.append(f"FILE: {m} ({langs[m]})\n" +
                             planner.number_lines(texts[m].split("\n")))
     else:
-        names = {m: planner.declared_names(texts[m], langs[m]) for m in members}
-        for m in members:
-            lines = texts[m].split("\n")
-            sigs = planner.interface(texts[m], langs[m])
-            refs = []
-            for other in members:
-                if other == m:
-                    continue
-                for n, line in enumerate(lines, 1):
-                    if any(name in line for name in names[other] if len(name) >= 4):
-                        refs.append(f"{n}| {line.rstrip()[:200]}")
-            sections.append(
-                f"FILE: {m} ({langs[m]}) — signatures and lines that use the other files "
-                f"(full file too large for this model)\n" + "\n".join(sigs[:120]) +
-                ("\nCross-file uses:\n" + "\n".join(refs[:120]) if refs else ""))
+        raise ValueError("complete seam exceeds local context; delegate to a reviewer with sufficient capacity")
     msgs = prompts.t1_messages(cluster=members, sections=sections, style=style)
     return msgs, {m: texts[m].split("\n") for m in members}
 
@@ -436,7 +414,7 @@ def packet_messages(root: Path, packet: dict, style: str, budget: int):
         return _removal_messages(root, packet, style, budget)
     if packet["tier"] == "t0":
         return _t0_messages(root, packet, style)
-    return _t1_messages(root, packet["files"], budget, style)
+    return _t1_messages(root, packet["files"], budget, style, packet["subject"])
 
 
 # ---------------------------------------------------------------- running
@@ -451,10 +429,13 @@ class Job:
         self.events: list[str] = []
         self.recorded: list[dict] = []
         self.delegated: list[dict] = []
+        self.waiting: dict[str, list[str]] = {}
         self.stale: list[str] = []
         self.errors: list[str] = []
+        self.waiting = {}
         self.total = 0
         self.finished = 0
+        self.permission_requests = []
         self.routes: list[str] = []
         self.changed = threading.Condition(self.lock)
         self.announced = 0  # delegations already returned by a status poll
@@ -491,22 +472,25 @@ class Job:
             return {
                 "job_id": self.id, "tier": self.tier, "done": self.done.is_set(),
                 "packets_total": self.total, "packets_finished": self.finished,
-                "routes": list(self.routes),
+                "routes": list(self.routes), "permission_requests": list(self.permission_requests),
                 "recorded": [{"target": r["target"], "verdict": r["verdict"],
                               "findings": [{k: f[k] for k in ("id", "severity", "file", "line",
                                                                "hazard", "problem", "fix")}
                                            for f in r["findings"]]}
                              for r in self.recorded],
                 "delegated": list(self.delegated), "new_delegated": list(new),
-                "stale": list(self.stale),
+                "billing": {"default": "existing host usage pool", "api_authorized": False,
+                            "if_unknown_or_metered": "ask_user", "scope": "this job only",
+                            "required_quote": ["provider", "exact model and effort", "packet list",
+                                               "maximum total charge including retries", "credential names"]} if self.delegated else None,
+                "waiting": dict(self.waiting), "stale": list(self.stale),
                 "errors": list(self.errors[-10:]), "events": list(self.events[-15:]),
                 "elapsed_s": round(time.time() - self.started, 1),
             }
 
 
-def _targets(root: Path, cfg: dict, tier: str, session_id: str | None,
-             only: list[str] | None) -> tuple[dict, list[dict]]:
-    st = status(root, cfg, session_id)
+def _targets(root: Path, st: dict, tier: str,
+             only: list[str] | None, job: Job) -> tuple[dict, list[dict], str | None]:
     files = st["scope"]["files"]
     ref = planner.base_ref(root, st["scope"]["base_commit"])
     if tier == "t0":
@@ -520,15 +504,28 @@ def _targets(root: Path, cfg: dict, tier: str, session_id: str | None,
         clusters = [c for c in clusters if set(only) & set(c["files"])]
     else:
         clusters = [c for c in clusters if st["t1"].get(c["id"]) == "missing"]
-    return files, clusters, ref
+    ready = []
+    for cluster in clusters:
+        missing = [f for f in cluster["files"] if st["t0"].get(f) != "ok"]
+        if missing:
+            job.waiting[cluster["id"]] = missing
+        else:
+            ready.append(cluster)
+    return files, ready, ref
 
 
 def run(root: Path, cfg: dict, tier: str, *, session_id: str | None = None,
         only: list[str] | None = None, job: Job | None = None,
-        report: dict | None = None, env: dict | None = None) -> Job:
+        report: dict | None = None, env: dict | None = None, inference: str = "auto") -> Job:
     job = job or Job(tier)
     try:
-        _run(root, cfg, tier, session_id, only, job, report, env)
+        state = status(root, cfg, session_id)
+        session_id = state["scope"]["session_id"]
+        if not os.environ.get("CROSSCHECK_WORKER_ID"):
+            from . import runs
+            if os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SESSION_ID") or runs.has_turn(session_id):
+                raise ValueError("host-managed review needs an active owned worker")
+        _run(root, cfg, state, tier, session_id, only, job, report, env, inference)
     except Exception as exc:  # never leave a job hanging
         job.errors.append(f"{type(exc).__name__}: {exc}")
     finally:
@@ -536,27 +533,37 @@ def run(root: Path, cfg: dict, tier: str, *, session_id: str | None = None,
     return job
 
 
-def _run(root, cfg, tier, session_id, only, job, report, env):
-    env = discovery.env_snapshot() if env is None else env
-    files, targets, ref = _targets(root, cfg, tier, session_id, only)
+def _run(root, cfg, state, tier, session_id, only, job, report, env, inference):
+    files, targets, ref = _targets(root, state, tier, only, job)
+    limit = max(1, int(cfg["routing"].get("review_batch_size", 12)))
+    if len(targets) > limit:
+        job.waiting["next_batch"] = [t.get("file") or t["id"] for t in targets[limit:]]
+        targets = targets[:limit]
     if not targets:
         job.log("nothing to review")
         return
-    report = discovery.scan(cfg, env=env) if report is None else report
-    route_info = discovery.routes(report, cfg, tier)
-    specs = route_info["routes"]
+    if inference not in ("auto", "host"):
+        raise ValueError("inference must be auto or host")
+    specs = []
+    if inference == "auto":
+        env = discovery.env_snapshot(cfg) if env is None else env
+        report = discovery.scan(cfg, env=env) if report is None else report
+        job.permission_requests = [e["permission_request"] for e in report.get("endpoints", [])
+                                   if e.get("permission_request")]
+        specs = discovery.routes(report, cfg, tier)["routes"]
     budget = _budget(specs, cfg)
     if tier == "t0":
         packets = t0_packets(root, {t["file"]: files[t["file"]] for t in targets}, budget, ref)
     else:
-        packets = [{"tier": "t1", "key": c["id"], "files": c["files"], "ref": ref,
-                    "hash": c["id"]} for c in targets]
+        packets = [{"tier": "t1", "session": session_id, "key": c["id"], "files": c["files"], "ref": ref,
+                    "hash": c["id"], "subject": {f: files[f]["hash"] for f in c["files"]}} for c in targets]
     job.total = len(packets)
     if not specs:
         for p in _whole_targets(packets):
-            job.delegate(_delegation(p, "no local route for " + tier))
+            job.delegate(_delegation(p, "user requested host inference" if inference == "host"
+                                         else "no local route for " + tier))
         job.finished = job.total
-        job.log("no local routes; everything delegated to the host")
+        job.log("review packets handed to the host")
         return
     timeout = float(cfg["routing"].get("request_timeout_s", 420))
     max_tokens = int(cfg["routing"].get("max_output_tokens", 2048))
@@ -586,14 +593,14 @@ def _run(root, cfg, tier, session_id, only, job, report, env):
                 f"{len(_whole_targets(packets))} kept local")
     if not packets:
         return
-    slot_wait = [float(routing.get("slot_wait_s", 45))]
+    normal_wait = float(routing.get("slot_wait_s", 45))
 
     work: queue.Queue = queue.Queue()
     for p in packets:
         p["tried"] = set()
         work.put(p)
     outstanding = [len(packets)]
-    olock = threading.Lock()
+    olock = job.lock
     partial: dict[str, list] = {}
     plock = threading.Lock()
     given_up: set[str] = set()
@@ -627,6 +634,7 @@ def _run(root, cfg, tier, session_id, only, job, report, env):
                                              f"{type(exc).__name__}"))
 
     def worker(route: Route):
+        slot_wait = normal_wait
         while True:
             with olock:
                 if outstanding[0] <= 0:
@@ -646,11 +654,15 @@ def _run(root, cfg, tier, session_id, only, job, report, env):
                 finish(packet, reason="every local route failed or was tried")
                 continue
             packet["tried"].add(route.name)
-            lease = slots.acquire(route.spec["base_url"],
-                                  max(1, int(route.spec.get("max_parallel", 1))),
-                                  machine_cap, slot_wait[0])
+            try:
+                lease = slots.acquire(route.spec["base_url"],
+                                      max(1, int(route.spec.get("max_parallel", 1))),
+                                      machine_cap, slot_wait)
+            except (OSError, TimeoutError, ValueError) as exc:
+                finish(packet, reason=f"slot acquisition failed: {type(exc).__name__}")
+                continue
             if lease is None:
-                slot_wait[0] = min(slot_wait[0], 2.0)  # don't make every packet wait
+                slot_wait = min(slot_wait, 2.0)  # don't make every packet wait
                 job.log(f"{route.name}: no free local slot (other sessions are reviewing)")
                 if any(not r.dead and r.name not in packet["tried"] for r in routes):
                     work.put(packet)
@@ -658,12 +670,21 @@ def _run(root, cfg, tier, session_id, only, job, report, env):
                     finish(packet, reason="local review slots busy (other sessions); "
                                           "give this to a host subagent")
                 continue
-            slot_wait[0] = float(routing.get("slot_wait_s", 45))
+            slot_wait = normal_wait
             reviewed = None
             try:
                 style = route.spec["profile"].get("prompt_style", "compact")
                 try:
+                    if packet.get("unit", {}).get("oversized_line"):
+                        raise ValueError("one source line exceeds the local packet budget; delegate the whole file")
                     msgs, lines = packet_messages(root, packet, style, budget)
+                    if _fresh_subject(root, packet, cfg) is None:
+                        with olock:
+                            outstanding[0] -= 1
+                            job.finished += 1
+                        with job.lock:
+                            job.stale.append(packet["key"])
+                        continue
                     text = route.chat(msgs)
                     parsed = findings.extract_json(text)
                     if parsed is None or findings.envelope_problems(parsed):
@@ -679,11 +700,17 @@ def _run(root, cfg, tier, session_id, only, job, report, env):
                     if result["dropped"]:
                         raise ValueError(f"invalid review: {result['dropped']} malformed finding(s)")
                     result["reviewer"] = route.name
-                    route.failures = 0
+                    with job.lock:
+                        route.failures = 0
                     job.log(f"{route.name} finished {packet['key']}"
                             + (f" part {packet['unit']['chunk']}" if packet["tier"] == "t0"
                                and packet["unit"]["chunks"] > 1 else ""))
                     reviewed = result
+                except planner.StaleInput:
+                    with job.lock:
+                        outstanding[0] -= 1
+                        job.finished += 1
+                        job.stale.append(packet["key"])
                 except CapacityError as exc:
                     route.dead = True
                     job.errors.append(str(exc)[:300])
@@ -691,10 +718,12 @@ def _run(root, cfg, tier, session_id, only, job, report, env):
                     endpoint_state.remember(route.spec["endpoint"], route.spec["model"], False, str(exc))
                     work.put(packet)
                 except RouteError as exc:
-                    route.failures += 1
-                    job.errors.append(str(exc)[:300])
-                    if route.failures >= 2:
-                        route.dead = True
+                    with job.lock:
+                        route.failures += 1
+                        job.errors.append(str(exc)[:300])
+                        if route.failures >= 2:
+                            route.dead = True
+                    if route.dead:
                         job.log(f"route {route.name} marked dead")
                     work.put(packet)
                 except Exception as exc:  # noqa: BLE001 - any failure must not lose the packet
@@ -783,13 +812,14 @@ def _delegation(packet: dict, reason: str) -> dict:
     if packet["tier"] == "t0":
         u = packet["unit"]
         small = int(u.get("chunks", 1)) == 1 and int(u.get("end", 0)) <= 250
-        return {"tier": "t0", "file": u["file"], "reason": reason,
+        return {"tier": "t0", "file": u["file"], "reason": reason, "fingerprint": packet.get("hash"),
                 "suggested_agent": "crosscheck_unit_luna" if small else "crosscheck_unit"}
     return {"tier": "t1", "cluster_id": packet["key"], "files": packet["files"],
-            "reason": reason, "suggested_agent": "crosscheck_seam"}
+            "reason": reason, "fingerprint": packet.get("hash"), "suggested_agent": "crosscheck_seam"}
 
 
-def _record_local(root, cfg, tier, packet, group, files, job):
+def _fresh_subject(root, packet, cfg):
+    tier = packet["tier"]
     ref = packet.get("ref")
     try:
         if tier == "t0":
@@ -801,11 +831,22 @@ def _record_local(root, cfg, tier, packet, group, files, job):
         else:
             subject = {m: planner.fingerprint(root, m, ref) for m in packet["files"]}
             target = packet["key"]
-            fresh = planner.composite_hash(subject) == packet["hash"]
+            states = status(root, cfg, packet.get("session"))["t0"]
+            fresh = (planner.composite_hash(subject) == packet["hash"]
+                     and all(states.get(f) == "ok" for f in subject))
     except ValueError:
         fresh = False
     if not fresh:
-        job.stale.append(packet["key"])
+        return None
+    return subject
+
+
+def _record_local(root, cfg, tier, packet, group, files, job):
+    target = packet["key"]
+    subject = _fresh_subject(root, packet, cfg)
+    if subject is None:
+        with job.lock:
+            job.stale.append(packet["key"])
         job.log(f"{packet['key']} changed during review; result discarded")
         return
     merged_findings, not_checked, reviewers = [], [], []
@@ -829,21 +870,30 @@ def _record_local(root, cfg, tier, packet, group, files, job):
 # ---------------------------------------------------------------- host-side records
 
 def _issue_ticket(root: Path, tier: str, subject: dict[str, str], session: str | None,
-                  evidence_files: list[str] | None = None) -> str:
+                  evidence_files: list[str] | None = None, run_id: str | None = None) -> str:
     """A review ticket pins what the reviewer is shown. Results are credited only if every
     file still has the fingerprint it had when the ticket was issued."""
     ticket = uuid.uuid4().hex[:12]
     ledger.append(root, {"kind": "ticket", "ticket": ticket, "tier": tier,
                          "subject": subject, "subject_hash": planner.composite_hash(subject),
-                         "session": session, "evidence_files": evidence_files or []})
+                         "session": session, "run_id": run_id, "evidence_files": evidence_files or []})
     return ticket
 
 
+def _authorize_ticket(root, session, run_id, owner_token):
+    if run_id:
+        runs.authorize(run_id, root, session, owner_token or "")
+    elif runs.has_turn(session):
+        raise ValueError("managed delegation requires its active run and owner credential")
+
+
 def packet_prompt(root: Path, cfg: dict, tier: str, target: str, style: str = "structured",
-                  session_id: str | None = None) -> dict:
+                  session_id: str | None = None, run_id: str | None = None,
+                  owner_token: str | None = None) -> dict:
     """The exact prompt a host subagent should answer for a delegated packet, with the
     ticket to record its answer under."""
     sc = scope(root, cfg, session_id)
+    _authorize_ticket(root, sc["session_id"], run_id, owner_token)
     files = sc["files"]
     ref = planner.base_ref(root, sc["base_commit"])
     budget = int(cfg["routing"].get("packet_max_tokens", 24000))
@@ -864,15 +914,25 @@ def packet_prompt(root: Path, cfg: dict, tier: str, target: str, style: str = "s
         match = [c for c in req["t1_clusters"] if c["id"] == target or target in c["files"]]
         if not match:
             raise ValueError(f"no T1 cluster matches {target}")
-        packet = {"tier": "t1", "files": match[0]["files"], "key": match[0]["id"], "ref": ref}
-        msgs, lines = packet_messages(root, packet, style, budget)
+        states = status(root, cfg, sc["session_id"])["t0"]
+        waiting = [f for f in match[0]["files"] if states.get(f) != "ok"]
+        if waiting:
+            raise ValueError("T1 waiting on current T0 review: " + ", ".join(waiting))
+        packet = {"tier": "t1", "files": match[0]["files"], "key": match[0]["id"], "ref": ref,
+                  "subject": {f: files[f]["hash"] for f in match[0]["files"]}}
+        full_budget = sum(planner.tokens(planner.read_text(planner.safe_path(root, f), h))
+                          for f, h in packet["subject"].items())
+        msgs, lines = packet_messages(root, packet, style, max(budget, full_budget))
         subject = {m: files[m]["hash"] for m in match[0]["files"]}
     else:
         raise ValueError("packets are t0 or t1; use t2_brief for T2")
     extra = sorted(set(lines) - set(subject))
-    ticket = _issue_ticket(root, tier, subject, sc["session_id"], extra)
-    prompt = "\n\n".join(f"[{m['role'].upper()}]\n{m['content']}" for m in msgs)
-    return {"ticket": ticket, "tier": tier, "files": sorted(subject), "prompt": prompt}
+    with (runs.active_owner(run_id) if run_id else contextlib.nullcontext()):
+        ticket = _issue_ticket(root, tier, subject, sc["session_id"], extra, run_id)
+        prompt = "\n\n".join(f"[{m['role'].upper()}]\n{m['content']}" for m in msgs)
+        from . import recovery
+        recovery.retain_packet(root, sc["session_id"], ticket, prompt)
+        return {"ticket": ticket, "tier": tier, "files": sorted(subject), "prompt": prompt}
 
 
 def _evidence_lines(root: Path, subject: dict[str, str], ref: str | None,
@@ -882,7 +942,7 @@ def _evidence_lines(root: Path, subject: dict[str, str], ref: str | None,
         if str(fp).startswith("deleted:"):
             lines[f] = planner.old_text(root, ref, f).split("\n")
         else:
-            lines[f] = planner.read_text(planner.safe_path(root, f)).split("\n")
+            lines[f] = planner.read_text(planner.safe_path(root, f), fp).split("\n")
     for f in extra:
         try:
             lines.setdefault(f, planner.read_text(planner.safe_path(root, f)).split("\n"))
@@ -906,6 +966,10 @@ def record_review(root: Path, cfg: dict, tier: str, result: str | dict, reviewer
         raise ValueError(f"unknown ticket {ticket}")
     if issued.get("tier") != tier:
         raise ValueError(f"ticket {ticket} was issued for {issued.get('tier')}, not {tier}")
+    if tier == "t1":
+        state = status(root, cfg, issued.get("session"))["t0"]
+        if any(state.get(f) != "ok" for f in issued["subject"]):
+            raise ValueError("T1 waiting on current member reviews")
     if any(r.get("kind") == "review" and r.get("ticket") == ticket for r in recs):
         raise ValueError(f"ticket {ticket} was already used; get a new packet")
     subject = issued["subject"]
@@ -940,13 +1004,17 @@ def record_review(root: Path, cfg: dict, tier: str, result: str | dict, reviewer
                          "(each needs severity, hazard, line, evidence, problem, fix)")
     target = next(iter(subject)) if tier == "t0" else (
         "system" if tier == "t2" else planner.composite_hash(subject))
-    rec = ledger.append(root, {
-        "kind": "review", "tier": tier, "subject": subject, "ticket": ticket,
-        "subject_hash": (planner.composite_hash(subject) if tier != "t0" else subject[target]),
-        "target": target, "verdict": norm["verdict"], "findings": norm["findings"],
-        "not_checked": norm["not_checked"], "rehearsals": norm.get("rehearsals", []),
-        "reviewer": {"type": "host", "name": reviewer},
-    })
+    owner = issued.get("run_id")
+    if not owner and tier == "t2" and runs.has_turn(issued.get("session")):
+        raise ValueError("this system ticket has no owner; request a new brief with the active run and owner credential")
+    with (runs.active_owner(owner) if owner else contextlib.nullcontext()):
+        rec = ledger.append(root, {
+            "kind": "review", "tier": tier, "subject": subject, "ticket": ticket,
+            "subject_hash": (planner.composite_hash(subject) if tier != "t0" else subject[target]),
+            "target": target, "verdict": norm["verdict"], "findings": norm["findings"],
+            "not_checked": norm["not_checked"], "rehearsals": norm.get("rehearsals", []),
+            "reviewer": {"type": "host", "name": reviewer},
+        })
     return {"recorded": rec["id"], "tier": tier, "target": target, "verdict": norm["verdict"],
             "findings": len(norm["findings"]),
             "unconfirmed": sum(1 for f in norm["findings"] if f["severity"] == "unconfirmed"),
@@ -1020,8 +1088,11 @@ def resolve(root: Path, cfg: dict, finding_id: str, status_: str, note: str,
     return {"recorded": out["id"], "finding": finding_id, "status": status_}
 
 
-def t2_brief(root: Path, cfg: dict, session_id: str | None = None) -> dict:
+def t2_brief(root: Path, cfg: dict, session_id: str | None = None,
+             run_id: str | None = None, owner_token: str | None = None) -> dict:
     st = status(root, cfg, session_id)
+    session = st["scope"]["session_id"]
+    _authorize_ticket(root, session, run_id, owner_token)
     files = st["scope"]["files"]
     ifaces = {}
     for rel, meta in files.items():
@@ -1034,7 +1105,8 @@ def t2_brief(root: Path, cfg: dict, session_id: str | None = None) -> dict:
         except (OSError, ValueError):
             ifaces[rel] = []
     subject = {r: m["hash"] for r, m in files.items()}
-    ticket = _issue_ticket(root, "t2", subject, st["scope"]["session_id"])
+    with (runs.active_owner(run_id) if run_id else contextlib.nullcontext()):
+        ticket = _issue_ticket(root, "t2", subject, session, run_id=run_id)
     brief = prompts.t2_brief(files=files, cluster_list=[c["files"] for c in
                                                         st["requirements"]["t1_clusters"]],
                              open_findings=st["open_findings"], interfaces=ifaces)

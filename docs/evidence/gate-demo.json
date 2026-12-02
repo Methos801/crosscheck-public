@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "demo": "synthetic-evidence-lifecycle",
-  "crosscheck_version": "0.2.2",
+  "crosscheck_version": "0.3.0",
   "all_demo_assertions_passed": true,
   "engine": "actual CrossCheck Python engine",
   "reviewer": "scripted fixtures; no model",
