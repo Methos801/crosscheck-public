@@ -16,7 +16,7 @@ The demonstrator builds on presentation revision **2**. Presentation and compati
 
 | Surface | Available implementation | Observed evidence | Public candidate status |
 |---|---|---|---|
-| Python CLI | Session baseline, planning, routing, review records, verification, gate | Current local validation records 105 tests on Linux/Python 3.12.14/MCP 1.29.0; both synthetic mechanisms have recorded results | Consult the CI result for the exact commit across Windows/Linux, Python 3.11/3.13 and MCP 1.29.0/2.x; native-host qualification remains separate |
+| Python CLI | Session baseline, planning, routing, review records, verification, gate | Current local validation records 105 tests on Linux/Python 3.12.14/MCP 1.29.0; both synthetic mechanisms have recorded results | Consult the local verification record for the exact commit across Windows/Linux, Python 3.11/3.13 and MCP 1.29.0/2.x. Native-host qualification remains separate. |
 | MCP stdio server | Core operations exposed as tools | Protocol tests are present; native-host version response reported in Codex | Protocol and native host checks remain distinct |
 | Claude Code | Skill, reviewer agents, session and stop adapters | Adapter documentation and tests | Full start, edit, block, resume, review, verify, pass record pending |
 | Codex | Skill, agent profiles, session and stop adapters | Core version 0.2.1 read through a session is reported | Full start, edit, block, resume, review, verify, pass record pending |

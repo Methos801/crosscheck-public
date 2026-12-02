@@ -15,6 +15,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,6 +46,8 @@ def relative_path(value: object) -> PurePosixPath:
     if not path.parts or path.is_absolute() or ".." in path.parts or path.as_posix() != value:
         raise ValueError(f"Unsafe relative path: {value}")
     parts = [part.casefold() for part in path.parts]
+    if parts[:2] == [".github", "workflows"] and path.suffix.casefold() in {".yaml", ".yml"}:
+        raise ValueError(f"GitHub Actions workflows cannot be exported: {value}")
     if any(part in FORBIDDEN_PARTS or part.startswith(".env") for part in parts):
         raise ValueError(f"Protected material cannot be exported: {value}")
     if parts[-1] in FORBIDDEN_NAMES or path.suffix.casefold() in FORBIDDEN_SUFFIXES:
@@ -148,16 +151,24 @@ def export_snapshot(root: Path, destination: Path | None = None,
             raise ValueError("Destination must be absent or an empty directory")
     manifest, manifest_bytes, selected = validated_files(root)
     if target is not None:
-        target.mkdir(parents=True, exist_ok=True)
-        for name, raw in [*selected, (MANIFEST_PATH, manifest_bytes)]:
-            output = target.joinpath(*PurePosixPath(name).parts)
-            no_symlink_components(output, target)
-            output.parent.mkdir(parents=True, exist_ok=True)
-            output.write_bytes(raw)
-            if output.read_bytes() != raw:
-                raise OSError(f"Export byte verification failed: {name}")
-        if initialize_git:
-            initialize_empty_git(target)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=".crosscheck-export-", dir=target.parent) as temporary:
+            staged = Path(temporary) / "snapshot"
+            staged.mkdir()
+            for name, raw in [*selected, (MANIFEST_PATH, manifest_bytes)]:
+                output = staged.joinpath(*PurePosixPath(name).parts)
+                output.parent.mkdir(parents=True, exist_ok=True)
+                output.write_bytes(raw)
+                if name == ".githooks/pre-push" and os.name == "posix":
+                    output.chmod(output.stat().st_mode | 0o111)
+                if output.read_bytes() != raw:
+                    raise OSError(f"Export byte verification failed: {name}")
+            if initialize_git:
+                initialize_empty_git(staged)
+            no_symlink_components(target)
+            if target.is_dir():
+                target.rmdir()  # Succeeds only while the destination is still empty.
+            staged.rename(target)
     return {
         "mode": "validated-only" if target is None else "materialized-snapshot",
         "reviewed_files": len(selected),

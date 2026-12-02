@@ -12,7 +12,7 @@ import time
 
 import anyio
 
-from . import __version__, discovery, engine
+from . import __version__, discovery, engine, require_local_execution
 
 try:  # MCP SDK 2.x
     from mcp.server import MCPServer as _Server
@@ -37,6 +37,8 @@ def offload(fn):
     request (pings, cancels, other tools) for its duration."""
     @functools.wraps(fn)
     async def wrapper(*args, **kwargs):
+        if fn.__name__ != "crosscheck_version":
+            require_local_execution()
         return await anyio.to_thread.run_sync(functools.partial(fn, *args, **kwargs))
     return wrapper
 _JOBS: dict[str, engine.Job] = {}

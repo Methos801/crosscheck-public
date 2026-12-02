@@ -19,6 +19,11 @@
       "sha256": "64a7fbe0da3b540ebcb462817b256707c2ffa273401301382ac4815fbf04950c"
     },
     {
+      "path": ".githooks/pre-push",
+      "bytes": 481,
+      "sha256": "d17b17f94bc2edf1f30a24eb57e1eaa0241946a4546a1f4bf32d8e8955ed0c79"
+    },
+    {
       "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
       "bytes": 1739,
       "sha256": "207ef8215897b59bced0ce555182dad1a8edbac70e5c6426068a7c0c689b3227"
@@ -40,8 +45,8 @@
     },
     {
       "path": "AGENTS.md",
-      "bytes": 689,
-      "sha256": "37005d7fe4680ad9366b4a41cbf23da7f411f630de332647c4ce0236d77f1c93"
+      "bytes": 1103,
+      "sha256": "dc2339ecfe550c536b6a316dfba70d2e149529384f090217a734fd851e43eca5"
     },
     {
       "path": "CHANGELOG.md",
@@ -50,8 +55,8 @@
     },
     {
       "path": "CONTRIBUTING.md",
-      "bytes": 5183,
-      "sha256": "2924d74fe73b27567dabcadea1d71b1ddbdf539fce990cceb5cfb4d64072bd19"
+      "bytes": 5382,
+      "sha256": "bc4d029399b134dbb9242c53ab8f1684a4030501b1f926cb1bc1f4f702104c3e"
     },
     {
       "path": "LICENSE",
@@ -300,8 +305,8 @@
     },
     {
       "path": "docs/compatibility.md",
-      "bytes": 6488,
-      "sha256": "f69dc86b46cdbe13d0abb1b0ccbac0d7337e29f807712afaa5a01ae95af44c68"
+      "bytes": 6505,
+      "sha256": "14aaa97ecc06eb232006abc7ee8cf5e00050cb4011b80ecf934963a75571eae1"
     },
     {
       "path": "docs/design-decisions.md",
@@ -360,8 +365,8 @@
     },
     {
       "path": "docs/local-verification.md",
-      "bytes": 847,
-      "sha256": "dbca86e1d802a5001a6b422a679499d10d6e2bf18e2fda27e99f7f2b99f20221"
+      "bytes": 1912,
+      "sha256": "e7a452b26d9a0fe5568dc472b1616a2fdb82f08cce3617db8045545871ebb750"
     },
     {
       "path": "docs/portfolio-guide.md",
@@ -399,9 +404,14 @@
       "sha256": "704b40b8bc9fb34928db654bc20d7130bc158d53fea601b325a8cdbd21183d2a"
     },
     {
+      "path": "scripts/check_publication.py",
+      "bytes": 2326,
+      "sha256": "0b87eb8b594ac1b614894648484a6fc9e92c63cf8e133e7910d9ae9d4df59cd4"
+    },
+    {
       "path": "scripts/prepare_public_export.py",
-      "bytes": 9088,
-      "sha256": "cec5a9fb2a8fcaeaccfdf1901fbf3a8664eb60d228d6395a4aabbc81e5f2251c"
+      "bytes": 9780,
+      "sha256": "253f73ef50f5fe5f0d225fb53f4e4a7db78e450e7bd495ca992f46e5daa952fd"
     },
     {
       "path": "scripts/refresh_public_manifest.py",
@@ -435,8 +445,8 @@
     },
     {
       "path": "src/crosscheck/__init__.py",
-      "bytes": 104,
-      "sha256": "7901fbda5e4452c6fedd2c3d83adbc2a929b08c494788d4c59bbb2118c1862a6"
+      "bytes": 406,
+      "sha256": "bdce73ebf0e7a7b575363df376d4b8a1f691dab5f78e55cf43930fc7b2436436"
     },
     {
       "path": "src/crosscheck/__main__.py",
@@ -450,8 +460,8 @@
     },
     {
       "path": "src/crosscheck/cli.py",
-      "bytes": 7870,
-      "sha256": "d7287039b1fcd898357a5a6309b1cae8050140d5f3af0e8f430a9e136b30b67d"
+      "bytes": 7929,
+      "sha256": "6b59dcb7efc54a92548e26d1a331509265e6acd963a701ce0b0188d448563337"
     },
     {
       "path": "src/crosscheck/config.py",
@@ -525,8 +535,8 @@
     },
     {
       "path": "src/crosscheck/server.py",
-      "bytes": 9603,
-      "sha256": "c7370a71e2237b9899545d284059a8ec6e780de3b716de427936fbd3b6d35e98"
+      "bytes": 9714,
+      "sha256": "5764b8ffd1ef8d46822f9652db6b433df25045369069c891c36e012a305ee85c"
     },
     {
       "path": "src/crosscheck/slots.py",
@@ -552,6 +562,11 @@
       "path": "tests/test_engine.py",
       "bytes": 22642,
       "sha256": "b42746b9170de4761530931420967191db2cdfa492912d895b9062754cd49649"
+    },
+    {
+      "path": "tests/test_local_execution.py",
+      "bytes": 4641,
+      "sha256": "be2c11785e9da23b157e6da1ee8058abc8b14cc7898cf8452e44e0b99c050239"
     },
     {
       "path": "tests/test_public_export.py",

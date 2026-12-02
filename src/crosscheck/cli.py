@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import __version__, discovery, engine, hooks
+from . import __version__, discovery, engine, hooks, require_local_execution
 
 
 def _out(obj) -> None:
@@ -194,6 +194,7 @@ def main(argv=None) -> int:
     _utf8_stdio()
     args = build().parse_args(argv)
     try:
+        require_local_execution()
         rc = args.fn(args)
     except Exception as exc:
         print(json.dumps({"error": f"{type(exc).__name__}: {exc}"}), file=sys.stderr)
