@@ -1,0 +1,13 @@
+#!/bin/sh
+# Maintainer-only hook. Git supplies the remote name, URL and actual ref updates.
+set -eu
+if [ "$1" != origin ] || [ "$2" != "$(git remote get-url --push origin)" ]; then
+    echo "Crosscheck publication requires the verified origin push destination." >&2
+    exit 1
+fi
+while read -r local_ref local_oid remote_ref remote_oid; do
+    if [ "$local_ref" = "(delete)" ]; then
+        local_oid=HEAD
+    fi
+    python scripts/check_publication.py "$local_oid" || exit 1
+done

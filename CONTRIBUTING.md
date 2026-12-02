@@ -10,6 +10,10 @@ Discuss large changes before implementation. Keep general-purpose scheduling, di
 
 ## Development setup
 
+Run all review, test and build work locally. Keep GitHub Actions disabled for this
+repository and follow the [local publication checks](docs/local-verification.md)
+before a push, release PR or tag.
+
 Use Python 3.11 or newer and Git. From a checkout of the public repository:
 
 ```bash
