@@ -1,5 +1,21 @@
 # Evaluation methodology
 
+## Size local review budgets against real work
+
+Start a new model or grouping comparison with a real review packet, a known defect
+and its corrected revision. Include the callers, prior decisions and evidence that
+the production reviewer would receive. Use the same model, loaded context, prompt,
+configured output allowance, retry policy and request timeout on both versions.
+Record input tokens, requested and generated output tokens, stop reason, elapsed
+time and whether the reviewer found the actual defect.
+
+Reserve space for the answer before choosing a route. A longer prompt and a slower
+device can exhaust context or time before a model uses its output allowance. If
+the review cannot fit, use a larger approved local instance or keep the packet
+pending. Keep first replies and retries separately in the results. Use short
+synthetic cases or a deliberately reduced limit to diagnose an observed failure
+and label those runs with their actual limits.
+
 ## Question
 
 Does CrossCheck improve the useful defect detection and completion evidence of an agentic coding workflow, at an acceptable cost in elapsed time, model usage, and human attention?
