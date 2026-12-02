@@ -8,7 +8,7 @@ CrossCheck gives a capable coding agent a practical way to use a mixed team of l
 
 Its concrete implementation is source-bound code review and verification. That implementation demonstrates a broader architectural idea: use economical, available inference for well-defined work while keeping difficult reasoning, adjudication and final acceptance with the appropriate lead. Local inference supplements the frontier workflow; host subagents provide another execution path under the host's own model and account configuration.
 
-**Public source demonstrator:** core **0.2.2.dev0**, derived from reviewed core **0.2.1**. The separate Cowork adapter is **1.2.0-Cowork**. This advisory portfolio edition is available at [Methos801/crosscheck-public](https://github.com/Methos801/crosscheck-public). The source version remains a development candidate.
+**Public source demonstrator:** core **0.2.2**, derived from reviewed core **0.2.1**. The separate Cowork adapter is **1.2.0-Cowork**. This advisory portfolio edition is available at [Methos801/crosscheck-public](https://github.com/Methos801/crosscheck-public). Reviews operate on a local working tree before it is pushed.
 
 Created by **Jacob Davis through AI-assisted development**. The portfolio focus is architecture, bounded delegation, review judgment, failure handling and evidence design. The implementation, source examples and reproducible checks make those contributions open to technical inspection.
 

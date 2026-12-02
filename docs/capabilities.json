@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "candidate_version": "0.2.2.dev0",
+  "candidate_version": "0.2.2",
   "source_baseline": "e060ef60abecccbe92473024e3be43839b3940cb",
   "purpose": "Substantive, source-grounded public case study; no market-wide uniqueness or performance superiority claim.",
   "positioning": "Frontier-led resource-aware orchestration and independent verification, implemented concretely for bounded code review.",

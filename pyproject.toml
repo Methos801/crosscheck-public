@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "crosscheck"
-version = "0.2.2.dev0"
+version = "0.2.2"
 description = "Resource-aware review and verification for coding agents; advisory preview"
 readme = "README.md"
 license = "MIT"

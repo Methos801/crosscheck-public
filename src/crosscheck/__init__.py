@@ -1,6 +1,6 @@
 """CrossCheck: resource-aware review and verification for coding agents."""
 
-__version__ = "0.2.2.dev0"
+__version__ = "0.2.2"
 
 
 def require_local_execution() -> None:

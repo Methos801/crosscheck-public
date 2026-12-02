@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "demo": "resource-aware-review-planning",
-  "crosscheck_version": "0.2.2.dev0",
+  "crosscheck_version": "0.2.2",
   "proof_boundary": "Actual CrossCheck routing, packet planning, slot locks and delegation decisions with synthetic resource/provider inputs; no live model, native host or network.",
   "does_not_establish": [
     "model review quality",
@@ -211,16 +211,20 @@
     },
     {
       "id": "proactive-split",
-      "title": "Start host overflow while local work is still available",
+      "title": "Keep the default queue local and preview an optional split",
       "question": "What happens when the review is larger than the local lane budget?",
       "inputs": {
         "changed_files": 6,
+        "default_policy": "local-first",
+        "comparison_policy": "split",
         "local_lanes": 1,
         "local_packets_per_slot": 2,
         "source_token_budget": 1600,
         "budget_is_estimated_source_tokens": true
       },
       "observed": {
+        "default_local_packets": 13,
+        "default_host_packets": 0,
         "local_files": [
           "demo_shop/tax.py",
           "demo_shop/totals.py"
@@ -272,31 +276,31 @@
           {
             "tier": "t0",
             "file": "demo_shop/shipping.py",
-            "reason": "overflow: local review is at capacity; give this to a host subagent now",
+            "reason": "optional overflow: ask before sending to a host",
             "suggested_agent": "crosscheck_unit_luna"
           },
           {
             "tier": "t0",
             "file": "demo_shop/pricing.py",
-            "reason": "overflow: local review is at capacity; give this to a host subagent now",
+            "reason": "optional overflow: ask before sending to a host",
             "suggested_agent": "crosscheck_unit_luna"
           },
           {
             "tier": "t0",
             "file": "demo_shop/checkout.py",
-            "reason": "overflow: local review is at capacity; give this to a host subagent now",
+            "reason": "optional overflow: ask before sending to a host",
             "suggested_agent": "crosscheck_unit_luna"
           },
           {
             "tier": "t0",
             "file": "demo_shop/export_fields.py",
-            "reason": "overflow: local review is at capacity; give this to a host subagent now",
+            "reason": "optional overflow: ask before sending to a host",
             "suggested_agent": "crosscheck_unit"
           }
         ],
         "file_groups_preserved": true
       },
-      "why_it_matters": "Hybrid split delegates overflow immediately instead of waiting for local review to fail. Smallest file groups stay local; all windows of one file stay together. The round budget is a heuristic, not a measured duration guarantee. The host must actually launch the suggested agents.",
+      "why_it_matters": "The default queues all six files locally. An operator who selects split mode can preview four whole-file handoffs. Sending them to a host requires separate approval. The round count estimates queue size.",
       "source_functions": [
         "engine._budget",
         "planner.t0_units",
@@ -482,7 +486,7 @@
         "stale": [],
         "errors": []
       },
-      "why_it_matters": "The same source scope is handed back to the host as bounded targets with suggested agent roles. CrossCheck expands a frontier-led workflow when resources exist; this implementation can continue handing work to the host when they do not. The host's account, tools and model availability still govern execution.",
+      "why_it_matters": "Each unavailable file remains visible with a suggested reviewer. The owner can retry locally or authorize a host route after checking the account and billing mode.",
       "source_functions": [
         "engine._run",
         "engine._whole_targets",
@@ -533,7 +537,7 @@
     "files": [
       "demo_shop/totals.py"
     ],
-    "ticket": "63926b0388aa",
+    "ticket": "1ceb25d762ac",
     "ticket_note": "Actual ticket from this disposable run; identifiers vary between runs.",
     "source_sha256": "5e7573fe9c66d2068fce136f708842aa275d270380964618e2d67cf7192c0e01",
     "source_fingerprint": "5e7573fe9c66d206",
@@ -570,6 +574,10 @@
       "passed": true
     },
     {
+      "check": "The default keeps all six files and every window in the local queue",
+      "passed": true
+    },
+    {
       "check": "The large fixture is divided into overlapping source windows",
       "passed": true
     },
@@ -578,11 +586,7 @@
       "passed": true
     },
     {
-      "check": "Four other whole-file groups are delegated up front",
-      "passed": true
-    },
-    {
-      "check": "No file group is divided between local and host lanes",
+      "check": "The opt-in split offers four separate whole-file groups",
       "passed": true
     },
     {

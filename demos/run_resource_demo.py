@@ -232,27 +232,33 @@ def run() -> dict:
 
             budget = engine._budget(ranked["routes"], cfg)
             packets = engine.t0_packets(root, scope["files"], budget, planner.base_ref(root, scope["base_commit"]))
-            local, host = engine.split_packets(packets, lanes=1, routing=cfg["routing"])
+            queued, offered = engine.split_packets(packets, lanes=1, routing=cfg["routing"])
+            confirm("The default keeps all six files and every window in the local queue",
+                    queued == packets and not offered)
+            split = {**cfg["routing"], "hybrid": "split"}
+            local, host = engine.split_packets(packets, lanes=1, routing=split)
             local_files = sorted({p["key"] for p in local})
             host_files = sorted({p["key"] for p in host})
             long_packets = [p for p in packets if p["key"] == "demo_shop/export_fields.py"]
             confirm("The large fixture is divided into overlapping source windows", len(long_packets) > 1)
             confirm("The one-lane/two-round plan keeps two small files local", local_files == ["demo_shop/tax.py", "demo_shop/totals.py"])
-            confirm("Four other whole-file groups are delegated up front", len(host_files) == 4)
-            confirm("No file group is divided between local and host lanes", not set(local_files).intersection(host_files))
+            confirm("The opt-in split offers four separate whole-file groups",
+                    len(host_files) == 4 and not set(local_files).intersection(host_files))
             confirm("Every source window is assigned to exactly one lane", len(local) + len(host) == len(packets))
-            delegation = [engine._delegation(p, "overflow: local review is at capacity; give this to a host subagent now")
+            delegation = [engine._delegation(p, "optional overflow: ask before sending to a host")
                           for p in engine._whole_targets(host)]
             scenarios.append({
-                "id": "proactive-split", "title": "Start host overflow while local work is still available",
+                "id": "proactive-split", "title": "Keep the default queue local and preview an optional split",
                 "question": "What happens when the review is larger than the local lane budget?",
-                "inputs": {"changed_files": 6, "local_lanes": 1, "local_packets_per_slot": 2,
+                "inputs": {"changed_files": 6, "default_policy": cfg["routing"]["hybrid"],
+                           "comparison_policy": split["hybrid"], "local_lanes": 1, "local_packets_per_slot": 2,
                            "source_token_budget": budget, "budget_is_estimated_source_tokens": True},
-                "observed": {"local_files": local_files, "host_files": host_files,
+                "observed": {"default_local_packets": len(queued), "default_host_packets": len(offered),
+                             "local_files": local_files, "host_files": host_files,
                              "packets_total": len(packets), "local_packets": len(local), "host_packets": len(host),
                              "large_file_windows": [{"start": p["unit"]["start"], "end": p["unit"]["end"]} for p in long_packets],
                              "delegations": delegation, "file_groups_preserved": True},
-                "why_it_matters": "Hybrid split delegates overflow immediately instead of waiting for local review to fail. Smallest file groups stay local; all windows of one file stay together. The round budget is a heuristic, not a measured duration guarantee. The host must actually launch the suggested agents.",
+                "why_it_matters": "The default queues all six files locally. An operator who selects split mode can preview four whole-file handoffs. Sending them to a host requires separate approval. The round count estimates queue size.",
                 "source_functions": ["engine._budget", "planner.t0_units", "engine.t0_packets", "engine.split_packets", "engine._delegation", "engine.Job.wait"],
             })
 
@@ -315,7 +321,7 @@ def run() -> dict:
                 "question": "Does the workflow depend on owning an always-on local model server?",
                 "inputs": {"eligible_local_routes": 0},
                 "observed": unavailable_job,
-                "why_it_matters": "The same source scope is handed back to the host as bounded targets with suggested agent roles. CrossCheck expands a frontier-led workflow when resources exist; this implementation can continue handing work to the host when they do not. The host's account, tools and model availability still govern execution.",
+                "why_it_matters": "Each unavailable file remains visible with a suggested reviewer. The owner can retry locally or authorize a host route after checking the account and billing mode.",
                 "source_functions": ["engine._run", "engine._whole_targets", "engine._delegation"],
             })
 
@@ -366,7 +372,7 @@ def main() -> int:
     text = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(text, encoding="utf-8")
+        args.output.write_text(text, encoding="utf-8", newline="\n")
     print(text, end="")
     return 0
 
