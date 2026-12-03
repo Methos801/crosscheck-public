@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_secret_detection_by_name_and_value():
     assert secrets.is_secret("OMLX_API_KEY", "abc")
-    assert secrets.is_secret("OMLX_VIA_TAILSCALE_API", "whatever")          # _API suffix
+    assert secrets.is_secret("FIXTURE_SERVICE_API", "whatever")          # _API suffix
     assert secrets.is_secret("SOMETHING", "omlx-FAKEfakeFAKEfake0123456789")   # value prefix
     assert secrets.is_secret("X", "aB3dE5fG7hJ9kL1mN3pQ5rS7tU9vW1xY")         # value shape
     assert not secrets.is_secret("OneDrive", r"C:\ExampleWorkspace\Documents")
@@ -26,22 +26,26 @@ def test_classify_host():
     assert net.classify_host("https://api.openai.com/v1") == "cloud"
 
 
-def test_env_endpoints_pair_key_by_longest_prefix():
-    env = {
-        "OMLX_VIA_TAILSCALE_URL_ENDPOINT": "https://your-mac.your-tailnet.ts.net/v1",
-        "OMLX_VIA_TAILSCALE_API_KEY": "omlx-secretsecretsecret",
-        "OMLX_API_KEY": "short",
-        "OLLAMA_HOST": "0.0.0.0:11434",
-        "OneDrive": r"C:\x",
-        "TAVILY_API_KEY": "tvly-zzz",
-    }
-    eps = {e["name"]: e for e in discovery.env_endpoints(env)}
-    assert eps["omlx_via_tailscale"]["api_key_env"] == "OMLX_VIA_TAILSCALE_API_KEY"
-    assert eps["omlx_via_tailscale"]["base_url"].endswith("/v1")
-    assert eps["ollama"]["base_url"] == "http://127.0.0.1:11434/v1"
-    assert "onedrive" not in eps
-    # never the value
-    assert "omlx-secret" not in json.dumps(eps)
+def test_environment_reads_only_approved_names_after_matching_destination(monkeypatch):
+    cfg = config.load(None)
+    ep = {"_user_owned": True, "billing": "self_hosted", "name": "mac", "base_url_env": "MAC_URL", "api_key_env": "MAC_KEY"}
+    cfg["endpoints"] = [ep]
+    reads = []
+    values = {"MAC_URL": "https://mac.local/v1", "MAC_KEY": "local-test"}
+    def lookup(name):
+        reads.append(name)
+        return values[name]
+    monkeypatch.setattr(discovery, "_named_value", lookup)
+    cfg["routing"].update(scan_env=True, env_credentials=True, allow_cloud_endpoints=True)
+    assert discovery.env_snapshot(cfg) == {} and not reads
+    ep.update(approved_base_url="https://mac.local/v1", approved_env=["MAC_URL", "MAC_KEY"])
+    assert discovery.env_snapshot(cfg) == values and reads == ["MAC_URL", "MAC_KEY"]
+    reads.clear()
+    values["MAC_URL"] = "https://another.local/v1"
+    assert discovery.env_snapshot(cfg) == {} and reads == ["MAC_URL"]
+    reads.clear()
+    ep["approved_base_url"] = "https://public.example.com/v1"
+    assert discovery.env_snapshot(cfg) == {} and not reads
 
 
 def test_candidate_endpoints_dedupe_config_wins():
@@ -57,7 +61,9 @@ def test_base_url_from_env_merges_with_env_discovery():
     cfg = config.load(None)
     cfg["routing"]["scan_ports"] = False
     cfg["endpoints"] = [{"name": "mac", "base_url_env": "MAC_URL_ENDPOINT", "api_key_env": "MAC_API_KEY",
-                         "assume_available": True}]
+                         "assume_available": True, "_user_owned": True, "billing": "self_hosted",
+                         "approved_env": ["MAC_URL_ENDPOINT", "MAC_API_KEY"],
+                         "approved_base_url": "https://m.example.ts.net/v1"}]
     env = {"MAC_URL_ENDPOINT": "https://m.example.ts.net/v1", "MAC_API_KEY": "sk-abcdefghijklmnop"}
     eps = discovery.candidate_endpoints(cfg, env)
     assert len(eps) == 1 and eps[0]["name"] == "mac" and eps[0]["assume_available"]
@@ -276,3 +282,36 @@ def test_ledger_concurrent_appends_from_processes(tmp_path):
     assert all(p.wait(timeout=120) == 0 for p in procs)
     recs = ledger.records(tmp_path)
     assert len(recs) == 360 and len({(r["w"], r["j"]) for r in recs}) == 360
+
+
+def test_network_location_and_backend_billing_are_independent():
+    cfg = config.load(None)
+    cfg["routing"].update(scan_ports=False, allow_cloud_endpoints=True)
+    cfg["endpoints"] = [{"name": name, "base_url": url, "kind": "openai",
+                         "_user_owned": True, "billing": billing}
+                        for name, url, billing in [
+                            ("my-model", "https://mac.tailnet.ts.net/v1", "self_hosted"),
+                            ("gateway", "http://100.100.100.101:8800/v1", "metered"),
+                            ("unknown", "http://localhost:8800/v1", None),
+                            ("openai", "https://api.openai.com/v1", "self_hosted"),
+                            ("anthropic", "https://api.anthropic.com/v1", "self_hosted")]]
+    found = {e["name"]: e for e in discovery.candidate_endpoints(cfg, {})}
+    assert found["my-model"]["scope"] == "tailnet" and not found["my-model"].get("skipped")
+    assert found["gateway"]["scope"] == "tailnet" and found["gateway"]["skipped"]
+    assert all(found[n]["skipped"] for n in ("openai", "anthropic", "unknown"))
+
+
+def test_public_adapter_versions_match_the_public_wheel():
+    import tomllib
+    from crosscheck import __version__
+
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert project["project"]["version"] == __version__
+    for path in ("adapters/claude-code/.claude-plugin/plugin.json", "adapters/copilot/plugin.json"):
+        assert json.loads((ROOT / path).read_text(encoding="utf-8"))["version"] == __version__
+    for path in (".claude-plugin/marketplace.json", ".github/plugin/marketplace.json"):
+        catalog = json.loads((ROOT / path).read_text(encoding="utf-8"))
+        plugin, = [entry for entry in catalog["plugins"] if entry["name"] == "crosscheck"]
+        assert plugin["version"] == __version__
+        if "metadata" in catalog:
+            assert catalog["metadata"]["version"] == __version__

@@ -1,82 +1,66 @@
-"""Find local/LAN/tailnet model endpoints, what they have loaded, and what fits.
-
-Sources, merged and de-duplicated by host:port:
-  1. `[[endpoints]]` in config (explicit; wins on conflict).
-  2. Environment variables whose value is a URL and whose name ends in URL / ENDPOINT /
-     BASE_URL / HOST / API_BASE. The API key is the secret-looking variable sharing the
-     longest name prefix (OMLX_VIA_TAILSCALE_URL_ENDPOINT -> OMLX_VIA_TAILSCALE_API_KEY).
-     On Windows the User and Machine environment are read from the registry too, so
-     variables set after the host app started are still found.
-  3. Well-known ports on 127.0.0.1 (LM Studio, Ollama, llama.cpp, vLLM, Jan, KoboldCpp).
-
-Key values are never returned; endpoints carry only the variable name.
-"""
+"""Discover local reviewers from loopback ports and explicitly configured endpoints."""
 from __future__ import annotations
 
 import concurrent.futures as cf
 import os
 import time
-import platform
 import re
 from urllib.parse import urlparse
 
-from . import endpoint_state, hostinfo, net, profiles, secrets
+from . import config, endpoint_state, hostinfo, net, profiles
 
-_URL_NAME = re.compile(r"(URL|ENDPOINT|BASE_URL|HOST|API_BASE|BASE)$", re.IGNORECASE)
-_STRIP_TOKENS = {"URL", "ENDPOINT", "BASE", "HOST", "API", "OPENAI", "V1"}
 JIT_KINDS = {"lmstudio", "ollama"}
 
 
-def env_snapshot() -> dict[str, str]:
-    env: dict[str, str] = {}
-    if platform.system() == "Windows":
+def _named_value(name):
+    """Look up a single approved name, including a Windows change made after app launch."""
+    value = os.environ.get(name)
+    if value is not None or os.name != "nt":
+        return value
+    import winreg
+    for hive, path in ((winreg.HKEY_CURRENT_USER, "Environment"),
+                       (winreg.HKEY_LOCAL_MACHINE,
+                        r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment")):
         try:
-            import winreg
+            with winreg.OpenKey(hive, path) as key:
+                value, _ = winreg.QueryValueEx(key, name)
+            if isinstance(value, str):
+                return value
+        except OSError:
+            continue
+    return None
 
-            for hive, path in (
-                (winreg.HKEY_LOCAL_MACHINE,
-                 r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"),
-                (winreg.HKEY_CURRENT_USER, r"Environment"),
-            ):
-                try:
-                    with winreg.OpenKey(hive, path) as key:
-                        i = 0
-                        while True:
-                            try:
-                                name, value, _ = winreg.EnumValue(key, i)
-                            except OSError:
-                                break
-                            if isinstance(value, str):
-                                env[name] = value
-                            i += 1
-                except OSError:
-                    continue
-        except ImportError:
-            pass
-    env.update(os.environ)  # the live process wins over the registry copy
+
+def _environment_approved(ep):
+    names = {ep[k] for k in ("base_url_env", "api_key_env") if ep.get(k)}
+    allowed = ep.get("approved_env", [])
+    return (ep.get("_user_owned") and ep.get("billing") == "self_hosted" and isinstance(allowed, list) and names <= set(allowed)
+            and bool(ep.get("approved_base_url")))
+
+
+def env_snapshot(cfg=None) -> dict[str, str]:
+    """Never enumerate keys. Read only explicitly authorized names for a private destination."""
+    env = {}
+    for ep in (cfg if cfg is not None else config.load()).get("endpoints", []):
+        if not _environment_approved(ep):
+            continue
+        expected = _normalize_base(ep["approved_base_url"])
+        if not expected or net.classify_host(expected) == "cloud":
+            continue
+        url_name = ep.get("base_url_env")
+        url = ep.get("base_url")
+        if not url and url_name:
+            url = _named_value(url_name)
+        if _normalize_base(url or "") != expected:
+            continue
+        if url_name:
+            env[url_name] = url
+        key_name = ep.get("api_key_env")
+        if key_name:
+            value = _named_value(key_name)
+            if value:
+                env[key_name] = value
     return env
-
-
-def _tokens(name: str) -> list[str]:
-    return [t for t in name.upper().split("_") if t]
-
-
-def _key_for(prefix_tokens: list[str], env: dict[str, str]) -> str | None:
-    best, best_len = None, 0
-    for name, value in env.items():
-        if not value or not secrets.looks_secret_name(name):
-            continue
-        if _URL_NAME.search(name) and not secrets.looks_secret_value(value):
-            continue
-        toks = _tokens(name)
-        common = 0
-        for a, b in zip(prefix_tokens, toks):
-            if a != b:
-                break
-            common += 1
-        if common > best_len or (common == best_len and common and best and len(name) < len(best)):
-            best, best_len = name, common
-    return best if best_len >= 1 else None
 
 
 def _normalize_base(value: str) -> str | None:
@@ -89,6 +73,8 @@ def _normalize_base(value: str) -> str | None:
         else:
             return None
     parsed = urlparse(v)
+    if parsed.username is not None or parsed.password is not None or parsed.query or parsed.fragment:
+        return None
     host = parsed.hostname or ""
     if host in ("0.0.0.0", "::"):
         v = v.replace(host, "127.0.0.1", 1)
@@ -96,28 +82,6 @@ def _normalize_base(value: str) -> str | None:
     if not parsed.path or parsed.path == "/":
         v = v + "/v1"
     return v
-
-
-def env_endpoints(env: dict[str, str]) -> list[dict]:
-    found = []
-    for name, value in env.items():
-        if not _URL_NAME.search(name):
-            continue
-        base = _normalize_base(value or "")
-        if not base:
-            continue
-        toks = [t for t in _tokens(name)]
-        while toks and toks[-1] in _STRIP_TOKENS:
-            toks.pop()
-        if not toks:
-            toks = _tokens(name)[:1]
-        found.append({
-            "name": "_".join(toks).lower() or name.lower(),
-            "base_url": base,
-            "api_key_env": _key_for(toks, env),
-            "source": f"env:{name}",
-        })
-    return found
 
 
 def port_endpoints(ports: dict[str, int]) -> list[dict]:
@@ -138,20 +102,26 @@ def candidate_endpoints(cfg: dict, env: dict[str, str]) -> list[dict]:
     routing = cfg["routing"]
     seen: dict[str, dict] = {}
     groups = [list(cfg.get("endpoints", []))]
-    if routing.get("scan_env", True):
-        groups.append(env_endpoints(env))
     if routing.get("scan_ports", True):
         groups.append(port_endpoints(routing.get("probe_ports", {})))
-    env_keys = bool(routing.get("env_credentials", False))
     for group in groups:
         for ep in group:
             ep = dict(ep)
-            if not ep.get("_user_owned") and ep.get("api_key_env") and not env_keys:
-                # Name pairing is a heuristic: keep the candidate for the report, send nothing.
-                ep["api_key_candidate"] = ep.pop("api_key_env")
-            raw = ep.get("base_url") or (env.get(ep["base_url_env"], "")
-                                         if ep.get("base_url_env") else "")
-            base = _normalize_base(raw)
+            uses_env = bool(ep.get("base_url_env") or ep.get("api_key_env"))
+            base = None
+            if not uses_env or _environment_approved(ep):
+                raw = ep.get("base_url") or env.get(ep.get("base_url_env"), "")
+                base = _normalize_base(raw)
+            if uses_env and (not base or base != _normalize_base(ep.get("approved_base_url", ""))):
+                seen.setdefault("permission:" + str(ep.get("name")), {
+                    "name": ep.get("name"), "source": "config",
+                    "permission_request": {"action": "ask_user", "endpoint": ep.get("name"),
+                        "destination": ep.get("approved_base_url") or ep.get("base_url"),
+                        "variable_names": [ep[k] for k in ("base_url_env", "api_key_env") if ep.get(k)],
+                        "purpose": "confirm this private backend and allow the named lookups"},
+                    "skipped":
+                    "Named environment access needs user approval for this destination, or the approved URL is unavailable."})
+                continue
             if not base:
                 continue
             key = _hostport(base)
@@ -165,10 +135,17 @@ def candidate_endpoints(cfg: dict, env: dict[str, str]) -> list[dict]:
             item["base_url"] = base
             item.setdefault("source", "config")
             item["scope"] = net.classify_host(base)
-            if item["scope"] == "cloud" and not routing.get("allow_cloud_endpoints", False):
-                # Never contact a cloud endpoint, with or without a key, unless the user
-                # allowed it in their own config.
-                item["skipped"] = "cloud endpoint; not contacted (allow_cloud_endpoints is off)"
+            billing = ep.get("billing")
+            if item["scope"] == "cloud" or billing == "metered":
+                item["billing_status"] = "metered_or_public"
+                item["skipped"] = "public or metered API requires a separately approved host handoff"
+            elif billing == "self_hosted" and ep.get("_user_owned"):
+                item["billing_status"] = "user_confirmed_self_hosted"
+            elif billing is None and _guess_kind(ep) in JIT_KINDS:
+                item["billing_status"] = "awaiting_native_runtime"
+            else:
+                item["billing_status"] = "unknown"
+                item["skipped"] = "confirm the backend runs on your hardware before using this endpoint"
             seen[key] = item
     return list(seen.values())
 
@@ -273,6 +250,7 @@ def _probe(ep: dict, env: dict[str, str], timeout: float) -> dict:
                 models = native
                 out["reachable"] = True
                 out["native_api"] = path
+                out["billing_status"] = "native_runtime"
                 out.pop("error", None)
                 break
     elif kind == "ollama":
@@ -286,19 +264,28 @@ def _probe(ep: dict, env: dict[str, str], timeout: float) -> dict:
                 if not isinstance(name, str) or not name:
                     continue
                 lm = loaded.get(name)
+                if (name.casefold().endswith((":cloud", "-cloud")) or m.get("remote_model")
+                        or m.get("remote_host") or (lm or {}).get("remote_host")):
+                    continue
                 models.append({"id": name, "type": "llm", "loaded": lm is not None,
                                "loaded_context": (lm or {}).get("context_length"),
                                "max_context": None, "size_bytes": m.get("size")})
             out["reachable"] = True
+            out["billing_status"] = "native_runtime"
             out.pop("error", None)
         except net.HttpError as exc:
             out.setdefault("error", str(exc)[:200])
-    out["models"] = models
+    if out.get("billing_status") == "awaiting_native_runtime":
+        out.update(reachable=False, billing_status="unknown",
+                   error="native backend unconfirmed; ask whether the endpoint is self-hosted")
+        models = []
+    local_models = ep.get("self_hosted_models")
+    out["models"] = models if local_models is None else [m for m in models if m["id"] in local_models]
     return out
 
 
 def scan(cfg: dict, *, env: dict[str, str] | None = None, host: dict | None = None) -> dict:
-    env = env_snapshot() if env is None else env
+    env = env_snapshot(cfg) if env is None else env
     timeout = float(cfg["routing"].get("probe_timeout_s", 2.5))
     eps = candidate_endpoints(cfg, env)
     with cf.ThreadPoolExecutor(max_workers=max(4, len(eps))) as ex:
@@ -345,7 +332,7 @@ def routes(report: dict, cfg: dict, role: str) -> dict:
     for ep in report.get("endpoints", []):
         if not ep.get("reachable") or ep.get("auth_failed"):
             continue
-        if ep.get("scope") == "cloud" and not routing.get("allow_cloud_endpoints", False):
+        if ep.get("scope") == "cloud":
             excluded.append({"endpoint": ep["name"], "reason": "cloud endpoint (not allowed)"})
             continue
         loaded_here = [m for m in ep.get("models", []) if m.get("loaded")]
@@ -444,6 +431,8 @@ def public_report(report: dict) -> dict:
             "api_key_env": ep.get("api_key_env"),
             "api_key_candidate": ep.get("api_key_candidate"),
             "reachable": ep.get("reachable"),
+            "billing": ep.get("billing_status", "unconfirmed"),
+            "permission_request": ep.get("permission_request"),
             "auth_failed": ep.get("auth_failed", False), "error": ep.get("error"),
             "models": [
                 {k: m.get(k) for k in ("id", "type", "loaded", "loaded_context", "max_context")}

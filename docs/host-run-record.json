@@ -1,38 +1,110 @@
 {
   "schema_version": 1,
   "record_type": "native_host_qualification",
-  "status": "not-run",
-  "candidate_core_version": "0.2.2",
-  "candidate_sha256": null,
-  "adapter_version": null,
-  "host": null,
-  "host_version": null,
-  "operating_system": null,
-  "python_version": null,
-  "mcp_sdk_version": null,
+  "status": "partial",
+  "candidate_core_version": "0.3.0",
+  "candidate_sha256": "1328bf36250f7c122859fbc6e5437eae95b5f47e8b804994c6f035c28dc847bb",
+  "adapter_version": "0.3.0",
+  "host": "Claude Code",
+  "host_version": "2.1.322 (Claude Code)",
+  "operating_system": "Windows",
+  "python_version": "3.11.15",
+  "mcp_sdk_version": "2.3.0",
   "run_started_at": null,
   "run_completed_at": null,
   "reviewer": null,
   "models": [],
-  "sanitized_endpoint_names": [],
-  "cases": [
-    {"id": "H01", "status": "not-run", "evidence": []},
-    {"id": "H02", "status": "not-run", "evidence": []},
-    {"id": "H03", "status": "not-run", "evidence": []},
-    {"id": "H04", "status": "not-run", "evidence": []},
-    {"id": "H05", "status": "not-run", "evidence": []},
-    {"id": "H06", "status": "not-run", "evidence": []},
-    {"id": "H07", "status": "not-run", "evidence": []},
-    {"id": "H08", "status": "not-run", "evidence": []},
-    {"id": "H09", "status": "not-run", "evidence": []},
-    {"id": "H10", "status": "not-run", "evidence": []},
-    {"id": "H11", "status": "not-run", "evidence": []},
-    {"id": "H12", "status": "not-run", "evidence": []},
-    {"id": "H13", "status": "not-run", "evidence": []},
-    {"id": "H14", "status": "not-run", "evidence": []},
-    {"id": "H15", "status": "not-run", "evidence": []},
-    {"id": "H16", "status": "not-run", "evidence": []}
+  "sanitized_endpoint_names": [
+    "scripted loopback provider"
   ],
-  "unexercised": ["All native-host cases are pending for the proposed public candidate."],
+  "cases": [
+    {
+      "id": "H01",
+      "status": "not-run",
+      "evidence": []
+    },
+    {
+      "id": "H02",
+      "status": "not-run",
+      "evidence": []
+    },
+    {
+      "id": "H03",
+      "status": "partial",
+      "evidence": [
+        "Default advisory mode returned WARN on the scratch edit. The native host ended after one scripted response. Visibility of the warning to a desktop user was not measured."
+      ]
+    },
+    {
+      "id": "H04",
+      "status": "observed",
+      "evidence": [
+        "Explicit enforce mode returned BLOCK. The native client received the reason and continued into a second scripted response that reported the edit as unreviewed. The session recorded one block."
+      ]
+    },
+    {
+      "id": "H05",
+      "status": "not-run",
+      "evidence": []
+    },
+    {
+      "id": "H06",
+      "status": "not-run",
+      "evidence": []
+    },
+    {
+      "id": "H07",
+      "status": "not-run",
+      "evidence": []
+    },
+    {
+      "id": "H08",
+      "status": "not-run",
+      "evidence": []
+    },
+    {
+      "id": "H09",
+      "status": "not-run",
+      "evidence": []
+    },
+    {
+      "id": "H10",
+      "status": "not-run",
+      "evidence": []
+    },
+    {
+      "id": "H11",
+      "status": "not-run",
+      "evidence": []
+    },
+    {
+      "id": "H12",
+      "status": "not-run",
+      "evidence": []
+    },
+    {
+      "id": "H13",
+      "status": "not-run",
+      "evidence": []
+    },
+    {
+      "id": "H14",
+      "status": "not-run",
+      "evidence": []
+    },
+    {
+      "id": "H15",
+      "status": "not-run",
+      "evidence": []
+    },
+    {
+      "id": "H16",
+      "status": "not-run",
+      "evidence": []
+    }
+  ],
+  "unexercised": [
+    "Remaining native lifecycle cases, other desktop hosts and the separate Cowork adapter."
+  ],
   "decision": "pending"
 }

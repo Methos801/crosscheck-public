@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import time
 import sys
 from pathlib import Path
 
-from . import __version__, discovery, engine, hooks, require_local_execution
+from . import __version__, discovery, engine, hooks, owned_worker, runs, require_local_execution
 
 
 def _out(obj) -> None:
@@ -43,11 +45,29 @@ def cmd_plan(args):
 
 def cmd_review(args):
     root, cfg = _rc(args)
+    if args.run:
+        identity = args.session or os.environ.get("CODEX_THREAD_ID")
+        child = owned_worker.start(root, identity, args.run, os.environ.get("CROSSCHECK_OWNER_TOKEN", ""),
+                                   args.tier, args.files, args.inference)
+        try:
+            while True:
+                report = owned_worker.progress(child["job_id"], wait=0)
+                if report["done"] or report["owner_status"] != "active":
+                    _out(report)
+                    success = (report["state"] == "finished" and report["owner_status"] == "active"
+                               and not report.get("errors"))
+                    return 0 if success else 1
+                time.sleep(0.5)
+        except KeyboardInterrupt:
+            runs.cancel(args.run)
+            return 130
+    if os.environ.get("CODEX_THREAD_ID") or runs.has_turn(args.session):
+        raise ValueError("hosted review requires --run and CROSSCHECK_OWNER_TOKEN from the owner")
     job = engine.Job(args.tier)
     import threading
     t = threading.Thread(target=engine.run, args=(root, cfg, args.tier),
                          kwargs={"session_id": args.session, "only": args.files or None,
-                                 "job": job}, daemon=True)
+                                 "job": job, "inference": args.inference}, daemon=True)
     t.start()
     shown = 0
     while not job.done.wait(2):
@@ -60,12 +80,15 @@ def cmd_review(args):
         rest = job.events[shown:]
     for e in rest:
         print(e, file=sys.stderr)
-    _out(job.summary())
+    report = job.summary()
+    _out(report)
+    return int(bool(report["errors"]))
 
 
 def cmd_prompt(args):
     root, cfg = _rc(args)
-    issued = engine.packet_prompt(root, cfg, args.tier, args.target, session_id=args.session)
+    issued = engine.packet_prompt(root, cfg, args.tier, args.target, session_id=args.session,
+                                  run_id=args.run, owner_token=os.environ.get("CROSSCHECK_OWNER_TOKEN"))
     print(f"TICKET: {issued['ticket']}", file=sys.stderr)
     _out(issued["prompt"])
 
@@ -101,7 +124,7 @@ def cmd_gate(args):
 
 def cmd_brief(args):
     root, cfg = _rc(args)
-    issued = engine.t2_brief(root, cfg, args.session)
+    issued = engine.t2_brief(root, cfg, args.session, args.run, os.environ.get("CROSSCHECK_OWNER_TOKEN"))
     print(f"TICKET: {issued['ticket']}", file=sys.stderr)
     _out(issued["brief"])
 
@@ -139,13 +162,32 @@ def build() -> argparse.ArgumentParser:
         return sp
 
     add("scan", cmd_scan, "find endpoints, loaded models, free VRAM, routes")
+    from . import recovery
+    sp = add("worklist", lambda a: _out(recovery.worklist(*_rc(a), a.session)), "recover outstanding review actions")
+    sp = add("finalize", lambda a: _out(recovery.finalize(*_rc(a), a.session, a.apply)),
+             "preview or clean verified temporary material")
+    sp.add_argument("--apply", action="store_true")
     add("plan", cmd_plan, "show review scope and what is still required")
     sp = add("review", cmd_review, "run local T0/T1 review now")
+    sp.add_argument("--inference", choices=["auto", "host"], default="auto",
+                    help="prefer local capacity, or explicitly hand review to the active host")
     sp.add_argument("--tier", choices=["t0", "t1"], default="t0")
     sp.add_argument("files", nargs="*")
+    sp.add_argument("--run", help="run ID issued to the owner")
+    sp = add("runs", lambda a: _out(runs.list_runs()), "list recent review runs")
+    sp = add("resume", lambda a: _out({"run": runs.status(a.id), "jobs": runs.jobs(a.id)}),
+             "recover a review run's worklist")
+    sp.add_argument("id")
+    sp = add("cancel", lambda a: _out(runs.cancel(a.id)), "cancel one review run")
+    sp.add_argument("id")
+    sp = add("open", lambda a: _out(runs.create(_rc(a)[0], a.session, a.turn, a.background_seconds)),
+             "create a turn-owned review run")
+    sp.add_argument("--turn", required=True)
+    sp.add_argument("--background-seconds", type=int, default=0)
     sp = add("prompt", cmd_prompt, "print the prompt for one delegated packet")
     sp.add_argument("tier", choices=["t0", "t1"])
     sp.add_argument("target")
+    sp.add_argument("--run", help="active owner for a delegated review")
     sp = add("record", cmd_record, "record a host/subagent review result (JSON file or -)")
     sp.add_argument("tier", choices=["t0", "t1", "t2"])
     sp.add_argument("result")
@@ -163,11 +205,12 @@ def build() -> argparse.ArgumentParser:
     sp.add_argument("--note", required=True)
     sp.add_argument("--user-approved", action="store_true")
     add("gate", cmd_gate, "PASS/BLOCK for the current change (exit 2 on BLOCK)")
-    add("brief", cmd_brief, "print the T2 system-review brief")
+    sp = add("brief", cmd_brief, "print the T2 system-review brief")
+    sp.add_argument("--run", help="managed run ID paired with CROSSCHECK_OWNER_TOKEN")
     sp = add("session", cmd_session, "record a session baseline (idempotent per session)")
     sp.add_argument("--reset", action="store_true", help="replace an existing baseline")
     sp = sub.add_parser("hook", help="run as a Stop/SessionStart hook (reads stdin JSON)")
-    sp.add_argument("event", choices=["session-start", "stop"])
+    sp.add_argument("event", choices=["session-start", "turn-start", "post-compact", "stop", "interrupt"])
     sp.set_defaults(fn=cmd_hook)
     sp = sub.add_parser("serve", help="run the MCP server on stdio")
     sp.set_defaults(fn=cmd_serve)

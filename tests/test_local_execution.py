@@ -103,3 +103,15 @@ def test_public_snapshot_rejects_workflow_selection():
     with pytest.raises(ValueError, match="workflows cannot be exported"):
         export["relative_path"](".github/workflows/restored.yml")
     assert export["relative_path"](".github/ISSUE_TEMPLATE/bug.yml").name == "bug.yml"
+
+
+def test_standalone_qualification_refuses_actions(tmp_path, monkeypatch, capsys):
+    from crosscheck import qualify
+    target = tmp_path / "trial.sqlite3"
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    with pytest.raises(SystemExit) as error:
+        qualify.main(["--endpoint", "unused", "--model", "unused", "--role", "t0",
+                      "--out", str(target), "--deployment", "fixture"])
+    assert error.value.code != 0
+    assert "requires local execution" in capsys.readouterr().err
+    assert not target.exists()

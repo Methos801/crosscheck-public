@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "candidate_version": "0.2.2",
+  "candidate_version": "0.3.0",
   "source_baseline": "e060ef60abecccbe92473024e3be43839b3940cb",
   "purpose": "Substantive, source-grounded public case study; no market-wide uniqueness or performance superiority claim.",
   "positioning": "Frontier-led resource-aware orchestration and independent verification, implemented concretely for bounded code review.",
@@ -452,6 +452,43 @@
       "evidence": "Inherited offline helper regressions; owner-reported live observations remain separately labeled.",
       "limits": [
         "This adapter does not provide the Python core local routing or native stop enforcement."
+      ]
+    },
+    {
+      "id": "owned-staged-review",
+      "title": "Owned review, resumption and verified cleanup",
+      "status": "implemented",
+      "claim": "Bind work to a session and turn, check file coverage before a dependent review, and retain current evidence across interruptions.",
+      "sources": [
+        {
+          "path": "src/crosscheck/runs.py",
+          "functions": [
+            "create",
+            "cancel",
+            "guard"
+          ]
+        },
+        {
+          "path": "src/crosscheck/recovery.py",
+          "functions": [
+            "repair",
+            "worklist",
+            "finalize"
+          ]
+        },
+        {
+          "path": "src/crosscheck/owned_worker.py",
+          "functions": [
+            "start",
+            "progress"
+          ]
+        }
+      ],
+      "resource_demo_scenarios": [],
+      "evidence": "Synthetic public tests cover owner cancellation, peer completion, mid-review changes, repair recovery and idempotent cleanup.",
+      "limits": [
+        "A worker stop or a later idle endpoint does not confirm cancellation of a particular provider prediction.",
+        "Native host enforcement requires its own versioned rehearsal."
       ]
     },
     {

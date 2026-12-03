@@ -9,13 +9,18 @@ from __future__ import annotations
 import http.client
 import ipaddress
 import json
+import os
 import socket
 import urllib.error
 import urllib.request
 from urllib.parse import urlparse
 
-_DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-_DEFAULT = urllib.request.build_opener()
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
 
 TAILNET_V4 = ipaddress.ip_network("100.64.0.0/10")
 
@@ -51,11 +56,16 @@ def classify_host(url: str) -> str:
 
 
 def _opener(url: str):
-    return _DEFAULT if classify_host(url) == "cloud" else _DIRECT
+    return _DIRECT
 
 
 def request_json(method: str, url: str, *, body: dict | None = None,
                  api_key: str | None = None, timeout: float = 5.0) -> dict:
+    job_id = os.environ.get("CROSSCHECK_WORKER_ID")
+    if job_id and method.upper() != "GET":
+        from . import runs
+        with runs.guard(job_id):
+            pass
     data = json.dumps(body).encode("utf-8") if body is not None else None
     req = urllib.request.Request(url, data=data, method=method)
     req.add_header("Accept", "application/json")
@@ -63,6 +73,11 @@ def request_json(method: str, url: str, *, body: dict | None = None,
         req.add_header("Content-Type", "application/json")
     if api_key:
         req.add_header("Authorization", f"Bearer {api_key}")
+    if job_id and method.upper() == "POST":
+        if classify_host(url) == "cloud":
+            raise HttpError(None, "owned model dispatch requires a local or private endpoint; delegate this packet")
+        from . import owned_http
+        return owned_http.post(job_id, url, body, dict(req.header_items()), timeout)
     try:
         with _opener(url).open(req, timeout=timeout) as resp:
             raw = resp.read()

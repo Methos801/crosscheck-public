@@ -57,4 +57,4 @@ Every public factual claim should be traceable to source behavior, a retained ex
 
 ## Release status
 
-This is the public source demonstrator, core **0.2.2**, derived from core **0.2.1**. Cowork **1.2.0-Cowork** is a separate adapter lineage. MIT is adopted in the root [LICENSE](../LICENSE). Copyright (c) 2026 Jacob Davis. The [publication and maintenance guide](PUBLICATION.md) explains the reviewed snapshot origin, fresh public history and hosted static presentation. Source and presentation availability do not establish a final package release, an operating AI review service or a broader support claim.
+This is the public source demonstrator, core **0.3.0**, with the 0.3.0 review runtime. Cowork **1.2.0-Cowork** is a separate adapter lineage. MIT is adopted in the root [LICENSE](../LICENSE). Copyright (c) 2026 Jacob Davis. The [publication and maintenance guide](PUBLICATION.md) explains the reviewed snapshot origin, fresh public history and hosted static presentation. Source and presentation availability do not establish a final package release, an operating AI review service or a broader support claim.

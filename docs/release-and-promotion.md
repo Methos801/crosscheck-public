@@ -2,7 +2,7 @@
 
 ## Current scope
 
-The public source edition at [Methos801/crosscheck-public](https://github.com/Methos801/crosscheck-public) presents CrossCheck **0.2.2** as an advisory portfolio demonstrator. The reviewed source core was **0.2.1**; Cowork has its separate **1.2.0-Cowork** lineage. The [live GitHub Pages presentation](https://methos801.github.io/crosscheck-public/), narrated architecture walkthrough, synthetic mechanism fixtures, source references and continuation instructions accompany the candidate. The presentation is also available from a local checkout.
+The public source edition at [Methos801/crosscheck-public](https://github.com/Methos801/crosscheck-public) presents CrossCheck **0.3.0** as an advisory portfolio demonstrator. The reviewed runtime is **0.3.0**; Cowork has its separate **1.2.0-Cowork** lineage. The [live GitHub Pages presentation](https://methos801.github.io/crosscheck-public/), narrated architecture walkthrough, synthetic mechanism fixtures, source references and continuation instructions accompany the candidate. The presentation is also available from a local checkout.
 
 The hosted presentation serves static content and recorded fixture results. It does not run an AI review service. Public source and presentation availability do not establish production support, verified enforcement in every host, measured quality/cost gains or a final package release. Those stronger claims require their own evidence and publication decisions.
 
@@ -32,7 +32,7 @@ If selected source, media or documentation changes, review the content, rerun af
 
 Inspect repository visibility, MIT recognition, file tree, README links, the live presentation, media, Pages deployment and CI after publication. Follow [Security](../SECURITY.md) for reporting sensitive findings, and verify the actual private-reporting control before describing it as active. The issue tracker serves ordinary bugs and bounded feature requests under [Support](../SUPPORT.md).
 
-Core **0.2.2** is the public advisory edition. Each release needs its own version, notes and local verification on its exact revision. Publishing to a package registry, announcing availability or adding sponsorship remain separate choices. Keep the original development repository private and select future public imports deliberately.
+Core **0.3.0** is the public advisory edition. Each release needs its own version, notes and local verification on its exact revision. Publishing to a package registry, announcing availability or adding sponsorship remain separate choices. Keep the original development repository private and select future public imports deliberately.
 
 ## Containment
 

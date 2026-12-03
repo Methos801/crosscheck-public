@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — Public advisory runtime update
+
+- Cancel a session-owned run while another client finishes. Late results and delayed follow-ups cannot complete the cancelled owner's work.
+- Recompute dependent reviews when files and callers change. Recover review tickets and repair intent after a restart. Verified cleanup retains the audit and other owners’ working material.
+- Qualify local reviewers with paired faulty and clean fixtures. Model roles, output allowances and destination-specific credential consent apply to local routing. Hosted work requires a separate decision.
+- The public wheel, Claude Code plugin, Copilot plugin and both marketplace entries now share the release version. Microsoft 365 Copilot Cowork continues on its separate release line.
+
 ## 0.2.2 — Public advisory edition
 
 - Review an unpushed working tree using the installed program and an approved local model. The public gate remains advisory and automatic model loading is off by default.

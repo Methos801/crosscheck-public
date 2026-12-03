@@ -45,7 +45,7 @@ The final acceptance condition includes current required reviews, resolution of 
 
 ## Local and host capacity
 
-The current split strategy reserves local lanes for bounded packets and delegates the remainder early so host subagents can run in parallel. The head remains responsible for assigning and collecting delegated work. CrossCheck does not itself grant tools to a host subagent or establish its provider entitlements.
+The optional split strategy reserves local lanes for bounded packets and offers the remaining packets for separate host approval. The default keeps the review queue local. The head remains responsible for assigning and collecting delegated work. CrossCheck does not itself grant tools to a host subagent or establish its provider entitlements.
 
 The reviewed defaults permit four local requests per machine and two per endpoint. OS-held slots release when a holder exits. A client timeout can release its slot while the model server continues generating. A server exposed under two URLs may be counted as two endpoints. A process on another machine does not share this machine's slot state. The public wording must therefore say "per-machine request coordination" rather than promise a global provider-wide cap.
 
@@ -60,3 +60,10 @@ A release should therefore expose three separate facts: the gate decision, the h
 ## Future direction
 
 Additional task classes, distributed capacity coordination, richer model calibration, and common interfaces with other agent systems can be evaluated independently. Each new capability requires a concrete task, explicit trust boundary, meaningful test corpus, and evidence that its complexity earns its cost. The current public candidate should remain usable without a larger platform.
+
+
+## Review ownership and recovery in the public runtime
+
+The desktop host opens a run for one session and turn. The worker reserves a stage, checks its owner before dispatch and checks the same authority before recording a reply. Cancellation closes that owner's authority and preserves independent peers. The transport reports the stop evidence it can observe.
+
+A seam can start once its member files have current file reviews. The next worklist reflects edits, affected callers, unresolved findings and repair intent. Resumption compares the recorded source fingerprints to the working tree. Finalization rechecks the scope and verification, reads back a durable receipt and removes only eligible temporary packets for that session. A later call can retry interrupted cleanup. The public default reports missing review as WARN.

@@ -1,6 +1,6 @@
 {
   "name": "crosscheck",
-  "version": "0.2.2-dev.0",
+  "version": "0.3.0",
   "description": "Advisory hybrid review and verification for coding agents with resource-aware routing and versioned evidence",
   "author": {
     "name": "Methos801"

@@ -8,6 +8,7 @@ available offline. It does not run models, modify runtime code or publish.
 from __future__ import annotations
 
 import json
+import os
 import re
 from tempfile import NamedTemporaryFile
 from pathlib import Path
@@ -25,6 +26,7 @@ SOURCES = (
     ".github/ISSUE_TEMPLATE/bug_report.yml", "demos/README.md", "demos/run_demo.py",
     "demos/run_resource_demo.py", "src/crosscheck/discovery.py", "src/crosscheck/engine.py",
     "src/crosscheck/hostinfo.py", "src/crosscheck/profiles.py", "src/crosscheck/planner.py",
+    "src/crosscheck/runs.py", "src/crosscheck/recovery.py", "src/crosscheck/owned_worker.py",
     "src/crosscheck/slots.py", "src/crosscheck/findings.py", "src/crosscheck/ledger.py",
     "src/crosscheck/prompts.py", "src/crosscheck/config.py", "src/crosscheck/server.py",
     "src/crosscheck/dispatch.py", "src/crosscheck/cli.py", "src/crosscheck/net.py",
@@ -57,6 +59,9 @@ def main() -> None:
         pending = Path(output.name)
     try:
         pending.write_text(page, encoding="utf-8", newline="\n")
+        if os.name == "posix":
+            # Rebuilding a shared checkout must keep the page readable by its server.
+            pending.chmod(PAGE.stat().st_mode & 0o777)
         pending.replace(PAGE)
     finally:
         pending.unlink(missing_ok=True)
