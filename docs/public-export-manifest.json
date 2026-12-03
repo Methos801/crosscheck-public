@@ -360,8 +360,8 @@
     },
     {
       "path": "docs/index.html",
-      "bytes": 665883,
-      "sha256": "377f02de03b7b5c1572df55fa71d0f2d04b63fe9903411dd1b3a590f84296ba7"
+      "bytes": 666071,
+      "sha256": "a6e57c0b54e7e1153aceea595655f6d234eb038b51ee1b2d885f712273e0dcee"
     },
     {
       "path": "docs/local-verification.md",
@@ -400,8 +400,8 @@
     },
     {
       "path": "scripts/build_showcase.py",
-      "bytes": 3786,
-      "sha256": "ad4cd79bf694f16df53066edf1c787fcfaa62d663195f5f549926276c4cb3bb7"
+      "bytes": 3968,
+      "sha256": "c5a18e3890103f0d84cf43f7cb72a92fed8df15657440f6554154c5650121066"
     },
     {
       "path": "scripts/check_publication.py",

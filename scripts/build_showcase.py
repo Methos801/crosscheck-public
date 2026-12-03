@@ -8,6 +8,7 @@ available offline. It does not run models, modify runtime code or publish.
 from __future__ import annotations
 
 import json
+import os
 import re
 from tempfile import NamedTemporaryFile
 from pathlib import Path
@@ -58,6 +59,9 @@ def main() -> None:
         pending = Path(output.name)
     try:
         pending.write_text(page, encoding="utf-8", newline="\n")
+        if os.name == "posix":
+            # Rebuilding a shared checkout must keep the page readable by its server.
+            pending.chmod(PAGE.stat().st_mode & 0o777)
         pending.replace(PAGE)
     finally:
         pending.unlink(missing_ok=True)
