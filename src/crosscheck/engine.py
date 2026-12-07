@@ -11,7 +11,7 @@ import uuid
 from pathlib import Path
 
 from . import config as cfgmod
-from . import discovery, endpoint_state, findings, ledger, planner, prompts, runs, slots
+from . import claim_verification, discovery, endpoint_state, findings, ledger, planner, prompts, runs, slots
 from .dispatch import CapacityError, Route, RouteError
 
 PROMPT_OVERHEAD_TOKENS = 1400
@@ -475,7 +475,8 @@ class Job:
                 "routes": list(self.routes), "permission_requests": list(self.permission_requests),
                 "recorded": [{"target": r["target"], "verdict": r["verdict"],
                               "findings": [{k: f[k] for k in ("id", "severity", "file", "line",
-                                                               "hazard", "problem", "fix")}
+                                                               "hazard", "problem", "fix",
+                                                               "verification") if k in f}
                                            for f in r["findings"]]}
                              for r in self.recorded],
                 "delegated": list(self.delegated), "new_delegated": list(new),
@@ -699,6 +700,9 @@ def _run(root, cfg, state, tier, session_id, only, job, report, env, inference):
                     result = findings.normalize(parsed, lines, default)
                     if result["dropped"]:
                         raise ValueError(f"invalid review: {result['dropped']} malformed finding(s)")
+                    if (route.spec["profile"].get("verify_findings") is True and default
+                            and packet["unit"]["chunks"] == 1):
+                        claim_verification.annotate(result["findings"], lines)
                     result["reviewer"] = route.name
                     with job.lock:
                         route.failures = 0
@@ -712,8 +716,9 @@ def _run(root, cfg, state, tier, session_id, only, job, report, env, inference):
                         job.finished += 1
                         job.stale.append(packet["key"])
                 except CapacityError as exc:
-                    route.dead = True
-                    job.errors.append(str(exc)[:300])
+                    with job.lock:
+                        route.dead = True
+                        job.errors.append(str(exc)[:300])
                     job.log(f"route {route.name} has no memory for this model; dropped")
                     endpoint_state.remember(route.spec["endpoint"], route.spec["model"], False, str(exc))
                     work.put(packet)
@@ -730,8 +735,9 @@ def _run(root, cfg, state, tier, session_id, only, job, report, env, inference):
                     # Bad output (ValueError), I/O, or anything a strange reply triggers. A
                     # worker that died here would leave its packet unfinished and the job
                     # waiting for it forever.
-                    job.errors.append(f"{route.name} {packet['key']}: "
-                                      f"{type(exc).__name__}: {exc}")
+                    with job.lock:
+                        job.errors.append(f"{route.name} {packet['key']}: "
+                                          f"{type(exc).__name__}: {exc}")
                     if any(not r.dead and r.name not in packet["tried"] for r in routes):
                         work.put(packet)
                     else:

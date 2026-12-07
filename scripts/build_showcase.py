@@ -28,7 +28,7 @@ SOURCES = (
     "src/crosscheck/hostinfo.py", "src/crosscheck/profiles.py", "src/crosscheck/planner.py",
     "src/crosscheck/runs.py", "src/crosscheck/recovery.py", "src/crosscheck/owned_worker.py",
     "src/crosscheck/slots.py", "src/crosscheck/findings.py", "src/crosscheck/ledger.py",
-    "src/crosscheck/prompts.py", "src/crosscheck/config.py", "src/crosscheck/server.py",
+    "src/crosscheck/prompts.py", "src/crosscheck/claim_verification.py", "src/crosscheck/config.py", "src/crosscheck/server.py",
     "src/crosscheck/dispatch.py", "src/crosscheck/cli.py", "src/crosscheck/net.py",
     "tests/test_publication_candidate.py", "tests/test_public_export.py",
     "tests/test_cowork_helper.py", "tests/test_concurrency.py", "config.example.toml",
