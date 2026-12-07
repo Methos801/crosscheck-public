@@ -240,8 +240,8 @@
     },
     {
       "path": "config.example.toml",
-      "bytes": 1336,
-      "sha256": "91c82650bc13c60d846b76ac037663bc38e28a708fa249cb816813111a4a6cd3"
+      "bytes": 1508,
+      "sha256": "0920c03f4bb444e61425e074a59a601bd343d2af58a846313c3e8b2ae68b5723"
     },
     {
       "path": "demos/README.md",
@@ -360,8 +360,8 @@
     },
     {
       "path": "docs/index.html",
-      "bytes": 666071,
-      "sha256": "a6e57c0b54e7e1153aceea595655f6d234eb038b51ee1b2d885f712273e0dcee"
+      "bytes": 669071,
+      "sha256": "174b7afbe32f20a5e7fe0659e739b4701321c117a05b8327f7d4be2a4417803b"
     },
     {
       "path": "docs/local-verification.md",
@@ -400,8 +400,8 @@
     },
     {
       "path": "scripts/build_showcase.py",
-      "bytes": 3968,
-      "sha256": "c5a18e3890103f0d84cf43f7cb72a92fed8df15657440f6554154c5650121066"
+      "bytes": 4008,
+      "sha256": "698d8c9bdc6abf4d8d844d985772ce9b6256844a3987bf14934385ab93875e61"
     },
     {
       "path": "scripts/check_publication.py",
@@ -459,6 +459,11 @@
       "sha256": "f07bf4697e3ae74963934377cfbf67baee817234f65ef0792a6a229d3d190a33"
     },
     {
+      "path": "src/crosscheck/claim_verification.py",
+      "bytes": 2127,
+      "sha256": "088a23ccdac04f5819e34d18a9cb07327fab66527c933dc25355b4d7893c6983"
+    },
+    {
       "path": "src/crosscheck/cli.py",
       "bytes": 10609,
       "sha256": "df4398631b5b5e647e3c06153c7c0297aba743d256b1e4ac53b0fc43361fdddf"
@@ -485,8 +490,8 @@
     },
     {
       "path": "src/crosscheck/engine.py",
-      "bytes": 54357,
-      "sha256": "7c46155ed0ca770736869775c613107f949871a5742236d4587ee6b92f4abcb4"
+      "bytes": 54784,
+      "sha256": "aacc3ea7064cad1d283f32a7f51054d73f4fa5d0527fc6c60c8139ff59ea81b6"
     },
     {
       "path": "src/crosscheck/findings.py",
@@ -587,6 +592,11 @@
       "path": "tests/conftest.py",
       "bytes": 7534,
       "sha256": "6da2de0b38d68af655d6a55e2592f3e4cec53d1066609aa177009a477dae300f"
+    },
+    {
+      "path": "tests/test_claim_verification.py",
+      "bytes": 3237,
+      "sha256": "b9f8c0cb53d06a5bd2e705d8112e4dcc965aeb62bd6cbc59ace3feff285ea730"
     },
     {
       "path": "tests/test_concurrency.py",
